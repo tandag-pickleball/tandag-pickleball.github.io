@@ -2,7 +2,7 @@
 // date, and how to read the grid. Each `parse` takes tokens from lib.tokens()
 // and returns { courts, listed: [hours], open: { court: [hours] } }.
 // Hours: 9 = 9 AM, 13 = 1 PM, 24 = 12 AM, 25 = 1 AM.
-import { hour, rowMajor, settle, clickDate } from './lib.mjs';
+import { hour, rowMajor, settle, clickDate, BeyondError } from './lib.mjs';
 
 const TIME_HEADER = /^(\d{1,2}):00 (AM|PM)$/i;
 const SLOT_DASH = /^(\d{1,2})\s?(AM|PM)\s?-\s?\d{1,2}\s?(AM|PM)$/i; // 9AM-10AM, 9am-10am
@@ -150,6 +150,43 @@ const waitSlots = (re) => async (page) => {
   await settle(page);
 };
 
+// SurSur Pickle Hub (River Dinks, Roadside Paddles): one button per court and hour,
+// named "PINAASA at 10:00 PM - 11:00 PM: Vacant" (or Booked, Pending, Open play, Closed).
+function parseSurSur(T) {
+  const courts = [];
+  const open = {};
+  const listed = new Set();
+  for (const t of T) {
+    if (t.role !== 'button') continue;
+    const m = t.value.match(/^(.+?) at (\d{1,2}):\d\d\s?(AM|PM)\s?-\s?\d{1,2}:\d\d\s?(AM|PM): (.+)$/i);
+    if (!m) continue;
+    const c = m[1].trim();
+    if (!open[c]) { open[c] = []; courts.push(c); }
+    const h = hour(m[2], m[3]);
+    listed.add(h);
+    if (/^vacant$/i.test(m[5].trim()) && !t.disabled) open[c].push(h);
+  }
+  return { courts, listed: [...listed].sort((a, b) => a - b), open };
+}
+
+// SurSur's date strip shows "Sat 19" (no month) a week at a time, with a "Next week" arrow.
+async function pickSurSur(page, d) {
+  const re = new RegExp(`^${d.dow}\\W*${d.day}$`, 'i');
+  for (let i = 0; i < 8; i++) {
+    const b = page.getByRole('button', { name: re });
+    if (await b.count() && !(await b.first().isDisabled())) {
+      await b.first().click({ timeout: 8000 });
+      await settle(page);
+      return;
+    }
+    const next = page.getByRole('button', { name: /^next week$/i });
+    if (!(await next.count()) || (await next.first().isDisabled())) break;
+    await next.first().click({ timeout: 5000 });
+    await settle(page, 900);
+  }
+  throw new BeyondError(`date ${d.iso} not offered yet`);
+}
+
 export const VENUES = [
   {
     id: 'pm', name: 'Pickle Mill', loc: 'Tandag City',
@@ -245,10 +282,16 @@ export const VENUES = [
     statusOnly: true, // only checks whether bookings are paused
     note: 'Bookings are paused for now.',
   },
+  {
+    id: 'rp', name: 'Roadside Paddles', loc: 'Victoria, Tago · 4 courts',
+    url: 'https://sursurpicklehub.ph/courts/roadside-paddles-mac1', price: '₱100–199/hr + ₱10/hr platform fee · Paddle rental ₱50/hr',
+    ready: async (page) => { await page.getByRole('button', { name: /^next week$/i }).first().waitFor({ timeout: 20000 }); await settle(page); },
+    pick: pickSurSur, parse: parseSurSur,
+  },
 ];
 
 // Display order on the page. Notes: add `note: '…'` to any venue above.
-const ORDER = ['pm', 'cc', 'rs', 'ol', 'pg', 'sp', 'sz', 'dv', 'pp', 'by', 'rd', 'dz', 'tp', 'ss', 'ds', 'edm', 'ct', 'so'];
+const ORDER = ['pm', 'cc', 'rs', 'ol', 'pg', 'sp', 'sz', 'dv', 'pp', 'by', 'rd', 'rp', 'dz', 'tp', 'ss', 'ds', 'edm', 'ct', 'so'];
 VENUES.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
-export const parsers = { parsePickleMill, parseRiverside, parseOlympus, parseDashGrid, parseSociaPlay, parseBackyard };
+export const parsers = { parsePickleMill, parseRiverside, parseOlympus, parseDashGrid, parseSociaPlay, parseBackyard, parseSurSur };

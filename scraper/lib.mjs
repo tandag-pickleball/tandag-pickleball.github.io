@@ -4,7 +4,8 @@
 export function tokens(yaml) {
   const out = [];
   for (const raw of yaml.split('\n')) {
-    const m = raw.match(/^\s*-\s+([a-z]+)(?:\s+"((?:[^"\\]|\\.)*)")?(.*)$/i);
+    // A line holding a colon in its name arrives wrapped in single quotes: - 'button "A: B"':
+    const m = raw.match(/^\s*-\s+'?([a-z]+)(?:\s+"((?:[^"\\]|\\.)*)")?(.*)$/i);
     if (!m) continue;
     const role = m[1];
     const name = m[2] != null ? m[2].replace(/\\"/g, '"') : '';

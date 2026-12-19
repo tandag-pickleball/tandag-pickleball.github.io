@@ -157,3 +157,26 @@ r = P.parseBackyard(t(`
 assert.deepEqual(r.open, { 'Court 1': [15], 'Court 2': [23] });
 
 console.log('All parser tests passed.');
+
+// SurSur Pickle Hub (Roadside Paddles): quoted lines because the names hold a colon
+{
+  const r = P.parseSurSur(t(`
+- table:
+  - row "PINAASA INIWAN":
+    - columnheader "PINAASA"
+    - columnheader "INIWAN"
+  - 'row "PINAASA at 10:00 PM - 11:00 PM: Vacant INIWAN at 10:00 PM - 11:00 PM: Booked"':
+    - 'cell "PINAASA at 10:00 PM - 11:00 PM: Vacant"':
+      - 'button "PINAASA at 10:00 PM - 11:00 PM: Vacant"':
+        - text: 10 PM
+    - 'cell "INIWAN at 10:00 PM - 11:00 PM: Booked"':
+      - 'button "INIWAN at 10:00 PM - 11:00 PM: Booked"'
+  - 'row "x"':
+    - 'button "PINAASA at 11:00 PM - 12:00 AM: Open play"'
+    - 'button "INIWAN at 11:00 PM - 12:00 AM: Vacant"'
+`));
+  assert.deepEqual(r.courts, ['PINAASA', 'INIWAN']);
+  assert.deepEqual(r.listed, [22, 23]);
+  assert.deepEqual(r.open, { PINAASA: [22], INIWAN: [23] });
+}
+console.log('SurSur parser ok');
