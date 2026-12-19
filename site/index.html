@@ -269,7 +269,7 @@ const rateText=v=>{const r=v.rates||{};const d=r.day,e=r.evening;const main=d&&e
 function card(v,list,note){
   const all=courtsOf(v,st.day),t=all.length,n=list.length;
   return `<article class="v open">
-    <div class="eyebrow">${n===t?'All courts free':'Courts free'}</div>
+    <div class="eyebrow">${n===t?'All courts open':'Some open'}</div>
     <h3>${esc(v.name)}</h3><div class="loc">${esc(v.loc)}</div>
     <div class="big">${n}<span>of ${t} court${t>1?'s':''} open</span></div>
     <div class="meter" aria-hidden="true">${all.map(c=>`<i class="${list.includes(c)?'on':''}"></i>`).join('')}</div>
