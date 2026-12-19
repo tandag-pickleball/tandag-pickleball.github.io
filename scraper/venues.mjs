@@ -233,9 +233,9 @@ export const VENUES = [
     ready: waitSlots(SLOT_DASH), pick: (p, d) => clickDate(p, d, ['button']), parse: parseDashGrid(/^Court (\d+|[A-Z])$/),
   },
   // Venues without online booking: listed so players know they exist.
-  { id: 'ss', name: 'Smile&Serve Pickleball', loc: 'Tandag', url: '', price: '', contact: 'Book by sending them a message' },
-  { id: 'ds', name: 'D’Seaside Pickleball', loc: 'Tandag', url: '', price: '', contact: 'Book by sending them a message' },
-  { id: 'tp', name: 'The Playground – Pickleball Court', loc: 'Tandag', url: '', price: '', contact: 'Book by sending them a message', note: 'Temporarily closed' },
+  { id: 'ss', name: 'Smile&Serve Pickleball', loc: 'Tandag', url: '', price: '', contact: 'Book via message' },
+  { id: 'ds', name: 'D’Seaside Pickleball', loc: 'Tandag', url: '', price: '', contact: 'Book via message' },
+  { id: 'tp', name: 'The Playground – Pickleball Court', loc: 'Tandag', url: '', price: '', contact: 'Book via message', note: 'Temporarily closed' },
   { id: 'edm', name: 'EDM Basketball Court', loc: 'Tandag', url: '', price: '', contact: 'No online booking' },
   { id: 'ct', name: 'Campo Tandag', loc: 'Tandag', url: '', price: '', contact: 'No online booking' },
   { id: 'so', name: 'Sideout Playground', loc: 'Tandag', url: '', price: '', contact: 'No online booking' },
