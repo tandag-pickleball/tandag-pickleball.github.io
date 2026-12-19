@@ -122,6 +122,10 @@ for (const [i, v] of results.entries()) {
   const p = prevById[v.id];
   if (v.status === 'error' && p && p.status === 'ok') {
     results[i] = { ...p, stale: true, lastError: v.error || 'could not read grid' };
+  } else if (!results[i].rates && p?.rates) {
+    // The rate is read by selecting a slot, which isn't always possible (e.g. fully booked),
+    // so keep the last rate that was read.
+    results[i].rates = p.rates;
   }
 }
 
