@@ -30,6 +30,9 @@ jobs:
       - run: npm test
       - name: Check every venue
         run: node scraper/run.mjs
+      - name: Read usage numbers from Umami (about once an hour)
+        continue-on-error: true
+        run: node scraper/stats.mjs
       - name: Keep debug files when a venue can't be read
         if: always()
         uses: actions/upload-artifact@v4

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light only">
+<title>Tandag Courts · Usage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--alt:#f5f5f7;--ink:#1d1d1f;--mute:#6e6e73;--grid:#e8e8ed;--blue:#0071e3;--blue2:#7fb6ef;--good:#1d8a3a;--bad:#c4321f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar0{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.85);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--grid)}
+.bar0 .wrap{display:flex;align-items:center;justify-content:space-between;height:48px;gap:16px}
+.bar0 b{font-weight:600}.bar0 span{color:var(--mute);font-size:13px}
+.hero{background:var(--alt);padding:56px 0 40px}
+.hero h1{font-size:clamp(34px,5.5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.hero p{color:var(--mute);font-size:19px;margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:32px}
+.kpi{background:#fff;border-radius:18px;padding:20px 22px}
+.kpi .l{font-size:14px;color:var(--mute);font-weight:500}
+.kpi .v{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.kpi .c{font-size:14px;margin-top:2px;color:var(--mute)}
+.kpi .c.up{color:var(--good)}.kpi .c.down{color:var(--bad)}
+</style>
+<div class="bar0"><div class="wrap"><b>Tandag Courts usage</b><span id="upd">Loading…</span></div></div>
+<header class="hero">
+  <div class="wrap">
+    <h1 id="headline">Who's using Tandag Courts.</h1>
+    <p id="sub">Last 30 days · numbers from Umami, updated about every hour.</p>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</header>
+
+<style>
+section{padding:48px 0;border-bottom:1px solid var(--grid)}
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.1;letter-spacing:-.015em;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--alt);border-radius:18px;padding:22px}
+.card h3{font-size:17px;margin:0 0 2px}.card .h{font-size:13px;color:var(--mute);margin:0 0 14px}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+/* ranked bars */
+.rk{display:grid;gap:8px}
+.rk .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:14px}
+.rk .t{position:relative;grid-column:1/-1;height:8px;background:#fff;border-radius:4px;overflow:hidden}
+.rk .t i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:4px}
+.rk .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .y{font-variant-numeric:tabular-nums;color:var(--mute)}
+.rk .r:hover .t i{background:#005bbf}
+/* column bars */
+.cols{display:grid;align-items:end;gap:2px;height:150px}
+.cols div{position:relative;height:100%;display:flex;align-items:flex-end}
+.cols i{display:block;width:100%;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px}
+.cols div:hover i{background:#005bbf}
+.cols div.pk i{background:var(--blue)}.cols div:not(.pk) i{background:var(--blue2)}
+.axis{display:grid;gap:2px;font-size:11px;color:var(--mute);margin-top:6px;text-align:center}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;z-index:9;opacity:0;transition:opacity .1s;white-space:nowrap}
+/* line */
+.line{position:relative}.line svg{display:block;width:100%;height:220px;overflow:visible}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-bottom:8px}
+.legend b{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.wait{background:var(--alt);border-radius:18px;padding:28px;margin-top:28px}
+.wait h3{margin:0 0 6px;font-size:20px}
+details{margin-top:24px;font-size:14px}summary{cursor:pointer;color:var(--blue)}
+table{border-collapse:collapse;width:100%;margin-top:10px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid);font-size:13px}
+.foot{padding:32px 20px 56px;color:var(--mute);font-size:13px}
+</style>
+<main class="wrap" id="main"></main>
+<div class="foot wrap">Private usage page for the owner of Tandag Courts. Visitors are counted without cookies by Umami. Not linked from the main site.</div>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const tip=$('#tip');
+document.addEventListener('pointermove',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.opacity=0;return}tip.textContent=t.dataset.tip;tip.style.opacity=1;const x=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY-36)+'px'});
+
+const ago=iso=>{const m=Math.round((Date.now()-Date.parse(iso))/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' hr ago'};
+const change=(a,b)=>{if(!b)return a?['New this month','up']:['No change',''];const p=Math.round((a-b)/b*100);return [(p>0?'▲ ':p<0?'▼ ':'')+Math.abs(p)+'% vs the 30 days before',p>0?'up':p<0?'down':'']};
+
+const ranked=(rows,label=x=>x,unit='')=>{rows=(rows||[]).filter(r=>r.y>0);if(!rows.length)return '<div class="empty">Nothing recorded yet.</div>';const max=Math.max(...rows.map(r=>r.y));return `<div class="rk">${rows.slice(0,10).map(r=>{const n=label(r.x)||'(none)';return `<div class="r" data-tip="${esc(n)}: ${fmt(r.y)}${unit}"><span class="n">${esc(n)}</span><span class="y">${fmt(r.y)}</span><span class="t"><i style="width:${(r.y/max*100).toFixed(1)}%"></i></span></div>`}).join('')}</div>`};
+const columns=(vals,labels,tipLabel)=>{const max=Math.max(1,...vals),pk=vals.indexOf(Math.max(...vals));const n=vals.length;return `<div class="cols" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${vals.map((v,i)=>`<div class="${i===pk&&v?'pk':''}" data-tip="${esc(tipLabel(i))}: ${fmt(v)} views"><i style="height:${(v/max*100).toFixed(1)}%"></i></div>`).join('')}</div><div class="axis" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`};
+
+const hr=h=>h===0?'12 AM':h<12?h+' AM':h===12?'12 PM':(h-12)+' PM';
+const pretty=s=>String(s).replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+const timeLabel=s=>String(s).toUpperCase().replace(/(\d)(AM|PM)/,'$1 $2');
+const COUNTRY={PH:'Philippines',US:'United States',SG:'Singapore',JP:'Japan',AU:'Australia',CA:'Canada',GB:'United Kingdom',AE:'United Arab Emirates',SA:'Saudi Arabia',HK:'Hong Kong',KR:'South Korea'};
+const NAMES={};const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const venue=x=>NAMES[x]||pretty(x);
+const BROWSER={ios:'Safari (iPhone)','ios-webview':'In-app (iPhone)',chrome:'Chrome',facebook:'Facebook app',instagram:'Instagram app',safari:'Safari',firefox:'Firefox',edge:'Edge','edge-chromium':'Edge',samsung:'Samsung Internet',crios:'Chrome (iPhone)',opera:'Opera'};
+const DEVICE={mobile:'Phone',desktop:'Computer',laptop:'Laptop',tablet:'Tablet'};
+
+function lineChart(daily){
+  const el=$('#line');if(!el)return;
+  const draw=()=>{
+    const W=el.clientWidth,H=220,pl=36,pr=8,pt=10,pb=24;
+    const ys=daily.flatMap(d=>[d.views,d.visitors]),max=Math.max(4,...ys);
+    const step=Math.pow(10,Math.floor(Math.log10(max)));const top=Math.ceil(max/step)*step;
+    const X=i=>pl+(daily.length<2?0:i*(W-pl-pr)/(daily.length-1)),Y=v=>pt+(H-pt-pb)*(1-v/top);
+    const path=k=>daily.map((d,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(d[k]).toFixed(1)).join('');
+    const ticks=[0,top/2,top];
+    const lab=daily.map((d,i)=>({i,d})).filter(({i})=>i%Math.ceil(daily.length/6)===0);
+    const md=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily page views and visitors">
+${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${pl-8}" y="${Y(t)+4}" font-size="11" fill="var(--mute)" text-anchor="end">${fmt(t)}</text>`).join('')}
+${lab.map(({i,d})=>`<text x="${X(i)}" y="${H-6}" font-size="11" fill="var(--mute)" text-anchor="middle">${md(d.d)}</text>`).join('')}
+<path d="${path('visitors')}" fill="none" stroke="var(--blue2)" stroke-width="2" stroke-linejoin="round"/>
+<path d="${path('views')}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round"/>
+<line id="xh" y1="${pt}" y2="${H-pb}" stroke="var(--mute)" stroke-dasharray="3 3" opacity="0"/>
+<circle id="d1" r="4" fill="var(--blue)" stroke="#fff" stroke-width="2" opacity="0"/><circle id="d2" r="4" fill="var(--blue2)" stroke="#fff" stroke-width="2" opacity="0"/>
+<rect x="${pl}" y="0" width="${W-pl-pr}" height="${H}" fill="transparent" id="hit"/></svg>`;
+    const hit=el.querySelector('#hit'),xh=el.querySelector('#xh'),d1=el.querySelector('#d1'),d2=el.querySelector('#d2');
+    hit.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();const i=Math.max(0,Math.min(daily.length-1,Math.round((e.clientX-r.left-pl)/((W-pl-pr)/Math.max(1,daily.length-1)))));const d=daily[i];for(const[n,v]of[[xh,null],[d1,d.views],[d2,d.visitors]]){n.setAttribute('opacity',1)}xh.setAttribute('x1',X(i));xh.setAttribute('x2',X(i));d1.setAttribute('cx',X(i));d1.setAttribute('cy',Y(d.views));d2.setAttribute('cx',X(i));d2.setAttribute('cy',Y(d.visitors));tip.textContent=`${md(d.d)} · ${fmt(d.views)} views · ${fmt(d.visitors)} visitors`;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY-36)+'px'});
+    hit.addEventListener('pointerleave',()=>{for(const n of[xh,d1,d2])n.setAttribute('opacity',0);tip.style.opacity=0});
+  };
+  const ro=new ResizeObserver(draw);ro.observe(el);
+}
+
+function render(s){
+  if(!s.ready){
+    $('#upd').textContent='Waiting for Umami';
+    $('#main').innerHTML=`<div class="wait"><h3>Charts will appear here once Umami is connected.</h3><p>Add the Umami Share URL to the site (the file <code>umami-share.txt</code>), and this page fills in within the hour.${s.reason==='umami-error'?' The last try to read Umami failed: '+esc(s.detail):''}</p></div>`;
+    return;
+  }
+  $('#upd').textContent=(s.stale?'Couldn’t refresh · last numbers ':'Updated ')+ago(s.generatedAt);
+  const T=s.totals,P=s.previous||{};
+  const book=(s.book||[]).reduce((a,b)=>a+b.y,0);
+  const topBook=(s.book||[])[0];
+  $('#headline').textContent=T.visitors?`${fmt(T.visitors)} ${T.visitors===1?'person':'people'} checked courts this month.`:'No visitors recorded yet.';
+  const k=[['Unique visitors',T.visitors,P.visitors],['Page views',T.views,P.views],['Book taps',book,null]];
+  $('#kpis').innerHTML=k.map(([l,v,p])=>{const[c,cl]=p==null?[topBook?`Most tapped: ${venue(topBook.x)}`:'Taps on Book or Visit','']:change(v,p);return `<div class="kpi"><div class="l">${l}</div><div class="v">${fmt(v)}</div><div class="c ${cl}">${esc(c)}</div></div>`}).join('');
+
+  const dow=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const bh=s.byHour||[],peakH=bh.indexOf(Math.max(...bh)),bd=s.byDow||[],peakD=bd.indexOf(Math.max(...bd));
+  const dayLabel=x=>({today:'Today',tomorrow:'Tomorrow'}[x]||pretty(x));
+  $('#main').innerHTML=`
+<section><h2>Visits, day by day.</h2><p class="sub">Page views and unique visitors for each of the last 30 days.</p>
+ <div class="card"><div class="legend"><span><b style="background:var(--blue)"></b>Page views</span><span><b style="background:var(--blue2)"></b>Visitors</span></div><div class="line" id="line"></div></div></section>
+
+<section><h2>${Math.max(...bh)?`Busiest around ${hr(peakH)}, mostly on ${['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'][peakD]}.`:'Busiest times.'}</h2><p class="sub">Page views by hour and by weekday over the last 4 weeks, Manila time. The darker bar is the peak.</p>
+ <div class="cards">
+  <div class="card"><h3>By hour of day</h3><p class="h">12 AM to 11 PM</p>${columns(bh,bh.map((_,i)=>i%3===0?hr(i).replace(' ',''):''),i=>hr(i))}</div>
+  <div class="card"><h3>By day of week</h3><p class="h">Sunday to Saturday</p>${columns(bd,dow,i=>dow[i])}</div>
+ </div></section>
+
+<section><h2>Where visitors come from.</h2><p class="sub">The site or app that sent them, and roughly where they are.</p>
+ <div class="cards">
+  <div class="card"><h3>Referrers</h3><p class="h">Direct visits (typed or tapped from a chat) aren't listed</p>${ranked(s.referrer)}</div>
+  <div class="card"><h3>Countries</h3><p class="h">Visitors</p>${ranked(s.country,x=>COUNTRY[x]||x)}</div>
+  <div class="card"><h3>Cities</h3><p class="h">Visitors</p>${ranked(s.city)}</div>
+ </div></section>
+
+<section><h2>What they use.</h2><p class="sub">Devices, browsers and screen sizes.</p>
+ <div class="cards">
+  <div class="card"><h3>Device</h3><p class="h">Visitors</p>${ranked(s.device,x=>DEVICE[x]||pretty(x))}</div>
+  <div class="card"><h3>Browser</h3><p class="h">Visitors</p>${ranked(s.browser,x=>BROWSER[x]||pretty(x))}</div>
+  <div class="card"><h3>Screen size</h3><p class="h">Visitors, width × height</p>${ranked(s.screen)}</div>
+ </div></section>
+
+<section><h2>How they search.</h2><p class="sub">The days and start times people pick in the court finder.</p>
+ <div class="cards">
+  <div class="card"><h3>Day picked</h3><p class="h">Taps on a day</p>${ranked(s.days,dayLabel)}</div>
+  <div class="card"><h3>Start time picked</h3><p class="h">Taps on a time</p>${ranked(s.times,timeLabel)}</div>
+  <div class="card"><h3>Today at a glance</h3><p class="h">The hour-by-hour grid</p><div class="pair"><div><div class="big">${fmt(s.glance?.openedDirect)}</div><div class="h">Opened straight to it from a link</div></div><div><div class="big">${fmt(s.glance?.viewed)}</div><div class="h">Scrolled to or tapped it</div></div></div></div>
+ </div>
+ <p class="sub" style="margin:16px 0 0;font-size:14px">1 hour versus 2 hours is no longer recorded: every search is 1 hour since Play for was removed.</p></section>
+
+<section><h2>${topBook?`${esc(venue(topBook.x))} gets the most Book taps.`:'Book taps by venue.'}</h2><p class="sub">Taps on Book or Visit for each venue, the closest sign of a real booking.</p>
+ <div class="card">${ranked(s.book,venue,' taps')}</div>
+ <details><summary>Show all numbers as a table</summary><table><thead><tr><th>Metric</th><th>Item</th><th>Count</th></tr></thead><tbody>${
+  [['Referrer',s.referrer],['Country',s.country],['City',s.city],['Device',s.device],['Browser',s.browser],['Screen',s.screen],['Day picked',s.days],['Time picked',s.times],['Book taps',s.book]].flatMap(([m,r])=>(r||[]).map(x=>`<tr><td>${m}</td><td>${esc(x.x)}</td><td>${fmt(x.y)}</td></tr>`)).join('')
+ }</tbody></table></details></section>`;
+  lineChart(s.daily||[]);
+}
+
+fetch('../availability.json').then(r=>r.json()).then(a=>{for(const v of a.venues||[])NAMES[slug(v.name)]=v.name}).catch(()=>{}).finally(()=>fetch('../stats.json?t='+Date.now()).then(r=>r.json()).then(render).catch(()=>render({ready:false})));
+}
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
 node_modules/
 debug/
 site/availability.json
+site/stats.json
