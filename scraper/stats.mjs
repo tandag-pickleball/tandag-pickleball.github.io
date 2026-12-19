@@ -32,9 +32,14 @@ if (prev?.ready && Date.now() - Date.parse(prev.generatedAt) < EVERY_MIN * 60e3 
   process.exit(0);
 }
 
-const u = new URL(share);
-const shareId = u.pathname.split('/').filter(Boolean)[1];
-const API = `${u.origin}/api`;
+// Umami Cloud redirects /share/<id> to a region path such as /analytics/us/share/<id>;
+// its API lives beside it at /analytics/us/api.
+const shareId = new URL(share).pathname.split('/').filter(Boolean).pop();
+let API = `${new URL(share).origin}/api`;
+try {
+  const r = await fetch(share, { redirect: 'follow', signal: AbortSignal.timeout(15000) });
+  if (r.url.includes('/share/')) API = r.url.split('/share/')[0] + '/api';
+} catch {}
 
 async function get(path, token) {
   const r = await fetch(API + path, { headers: token ? { 'x-umami-share-token': token, accept: 'application/json' } : { accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
@@ -84,7 +89,7 @@ try {
     days: ev('pick-day/'), times: ev('pick-time/'), book: ev('book/'),
   };
   await writeFile(OUT, JSON.stringify(out));
-  console.log('stats: wrote', OUT, out.totals);
+  console.log('stats: wrote', OUT, JSON.stringify(out.totals), 'days', out.daily.length, 'events', events.length, 'ref', referrer.length, 'country', country.length);
 } catch (e) {
   console.log('stats: could not read Umami:', e.message);
   await writeFile(OUT, JSON.stringify(prev?.ready ? { ...prev, stale: true } : { ready: false, reason: 'umami-error', detail: String(e.message).slice(0, 200) }));
