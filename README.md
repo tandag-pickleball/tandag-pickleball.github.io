@@ -40,3 +40,7 @@ npm test
 node scraper/run.mjs          # or: node scraper/run.mjs pm rs  (only some venues)
 npx serve site                # then open the address it prints
 ```
+
+## Credits
+
+Banner photo by Laura Tang on Unsplash (https://unsplash.com/@lauratang), lettering on the ball removed.
