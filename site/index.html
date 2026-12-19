@@ -49,7 +49,17 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 </header>
 
 <style>
-.hero{text-align:center;padding:84px 0 56px;background:var(--alt)}
+.hero{position:relative;text-align:center;padding:120px 0 110px;color:#fff;overflow:hidden;isolation:isolate;
+  background:#0b2a3f url("https://images.unsplash.com/photo-1711996151738-657bd95b7cdb?auto=format&fit=crop&w=2400&q=80") center 60%/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.35) 45%,rgba(0,0,0,.6) 100%)}
+.hero h1{text-shadow:0 2px 24px rgba(0,0,0,.25)}
+.hero p{color:rgba(255,255,255,.88)!important}
+.hero .more{color:#fff}
+.hero .status{color:rgba(255,255,255,.85)}
+.hero .status b{color:#fff}
+.credit{position:absolute;right:16px;bottom:10px;font-size:11px;color:rgba(255,255,255,.7)}
+.credit a{color:inherit;text-decoration:underline}
+@media(max-width:600px){.hero{padding:88px 0 80px}}
 .hero h1{font-size:clamp(44px,8vw,80px);line-height:1.05;letter-spacing:-.03em;font-weight:700}
 .hero p{font-size:clamp(19px,2.4vw,24px);line-height:1.3;color:var(--mute);margin:14px auto 0;max-width:30ch;font-weight:500}
 .ctas{display:flex;gap:24px;justify-content:center;align-items:center;margin-top:30px;flex-wrap:wrap}
@@ -59,11 +69,6 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .more::after{content:" ›"}
 .status{margin-top:28px;font-size:14px;color:var(--mute)}
 .status b{color:var(--ink);font-weight:600}
-.heroimg{margin:44px auto 0;max-width:1080px}
-.heroimg img{display:block;width:100%;height:auto;aspect-ratio:2000/860;object-fit:cover;border-radius:28px;background:#dfe7f0}
-.heroimg figcaption{font-size:11px;color:var(--mute);margin-top:10px}
-.heroimg figcaption a{color:inherit;text-decoration:underline}
-@media(max-width:600px){.heroimg img{aspect-ratio:4/3;border-radius:20px}}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#30d158;margin-inline-end:6px;vertical-align:1px;box-shadow:0 0 0 0 rgba(48,209,88,.5);animation:pulse 2.4s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(48,209,88,0)}100%{box-shadow:0 0 0 0 rgba(48,209,88,0)}}
 </style>
@@ -73,8 +78,8 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
     <p>Every open pickleball court in Tandag, in one place.</p>
     <div class="ctas"><a class="pill" href="#find">Find a court</a><a class="more" href="#glance">See the whole day</a></div>
     <div class="status" id="updated"><span class="dot"></span>Loading the latest availability…</div>
-    <figure class="heroimg"><img src="https://images.unsplash.com/photo-1711996151738-657bd95b7cdb?auto=format&fit=crop&w=2000&h=860&q=80" alt="A yellow pickleball resting on a blue and green court" width="2000" height="860" fetchpriority="high"><figcaption>Photo by <a href="https://unsplash.com/@lauratang?utm_source=tandag_courts&utm_medium=referral" target="_blank" rel="noopener">Laura Tang</a> on <a href="https://unsplash.com/?utm_source=tandag_courts&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></figcaption></figure>
   </div>
+  <div class="credit">Photo by <a href="https://unsplash.com/@lauratang?utm_source=tandag_courts&utm_medium=referral" target="_blank" rel="noopener">Laura Tang</a> on <a href="https://unsplash.com/?utm_source=tandag_courts&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></div>
 </section>
 
 <style>
