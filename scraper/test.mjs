@@ -31,6 +31,21 @@ assert.deepEqual(r.courts, ['Court 1', 'Championship Court']);
 assert.deepEqual(r.listed, [21, 22]);
 assert.deepEqual(r.open, { 'Court 1': [21], 'Championship Court': [21, 22] });
 
+// Pickle Mill with merged text runs
+r = P.parsePickleMill(t(`
+- text: Saturday, December 19 Open Selected Reserved Court 9:00 PM 10:00 PM 11:00 PM Court 1
+- button "Open"
+- button "Reserved" [disabled]
+- button "Open"
+- text: Court 2
+- button "Reserved" [disabled]
+- button "Open"
+- button "Open"
+- text: Courts 1 – 5 Weekends All day ₱350 / hr Weekdays 6:00 AM – 4:00 PM ₱300 / hr
+`));
+assert.deepEqual(r.listed, [21, 22, 23]);
+assert.deepEqual(r.open, { 'Court 1': [21, 23], 'Court 2': [22, 23] });
+
 // Riverside
 r = P.parseRiverside(t(`
 - button "Court 1, 4 PM to 5 PM, booked Some Name":

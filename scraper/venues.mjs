@@ -10,24 +10,30 @@ const SLOT_DASH = /^(\d{1,2})\s?(AM|PM)\s?-\s?\d{1,2}\s?(AM|PM)$/i; // 9AM-10AM,
 // Pickle Mill: header row of times, then each court's label followed by one
 // "Open" / "Reserved" button per hour.
 function parsePickleMill(T) {
-  const hrs = [];
+  // Text next to each other can arrive merged ("Court 9:00 AM 10:00 AM ... Court 1"),
+  // so pull times and court names out of the running text in order.
+  const items = [];
   for (const t of T) {
-    const m = t.role !== 'button' && t.value.match(TIME_HEADER);
-    if (m) hrs.push(hour(m[1], m[2]));
+    if (t.role === 'button') { items.push({ btn: t }); continue; }
+    for (const m of t.value.matchAll(/(\d{1,2}):00 (AM|PM)\b(?!\s*[–-])|\b(Court \d+|Championship Court)\b(?!:|\s*[–-]|\s*\d)/gi)) {
+      if (m[3]) items.push({ court: m[3] });
+      else items.push({ h: hour(m[1], m[2]) });
+    }
   }
-  const listed = [...new Set(hrs)];
+  const first = items.findIndex((x) => x.court);
+  const listed = [...new Set(items.slice(0, first < 0 ? 0 : first).filter((x) => x.h != null).map((x) => x.h))];
   const courts = [];
   const open = {};
-  for (let k = 0; k < T.length; k++) {
-    const v = T[k].value;
-    if (T[k].role === 'button' || !/^(Court \d+|Championship Court)$/.test(v) || open[v]) continue;
-    courts.push(v);
-    open[v] = [];
+  for (let k = first < 0 ? items.length : first; k < items.length; k++) {
+    const c = items[k].court;
+    if (!c || open[c]) continue;
+    courts.push(c);
+    open[c] = [];
     let n = 0;
-    for (let j = k + 1; j < T.length && n < listed.length; j++) {
-      const b = T[j];
-      if (b.role !== 'button' || !/^(Open|Reserved|Selected|Booked|Pending|Closed|Blocked)\b/i.test(b.value)) continue;
-      if (/^(Open|Selected)\b/i.test(b.value) && !b.disabled) open[v].push(listed[n]);
+    for (let j = k + 1; j < items.length && n < listed.length && !items[j].court; j++) {
+      const b = items[j].btn;
+      if (!b || !/^(Open|Reserved|Selected|Booked|Pending|Closed|Blocked)\b/i.test(b.value)) continue;
+      if (/^(Open|Selected)\b/i.test(b.value) && !b.disabled) open[c].push(listed[n]);
       n++;
     }
   }
@@ -183,8 +189,11 @@ export const VENUES = [
     id: 'dz', name: 'Dink Zone', loc: 'Dayo-an · outdoor',
     url: 'https://dinkzone.sociaplay.app/', price: '₱200/hr day · ₱250 from 5 PM',
     ready: async (page) => {
-      await page.getByRole('button', { name: /^Book a court/i }).first().click({ timeout: 20000 });
-      await page.getByRole('button', { name: /, \d{1,2}(AM|PM)?\s?[–-]/i }).first().waitFor({ timeout: 20000 });
+      const slot = page.getByRole('button', { name: /, \d{1,2}(AM|PM)?\s?[–-]/i }).first();
+      const start = page.getByRole('button', { name: /^(Book a court|Book)$/i }).first();
+      await start.or(slot).first().waitFor({ timeout: 40000 });
+      if (!(await slot.isVisible().catch(() => false))) await start.click({ timeout: 10000 });
+      await slot.waitFor({ timeout: 30000 });
       await settle(page);
     },
     pick: (p, d) => clickDate(p, d, ['button']), parse: parseSociaPlay,

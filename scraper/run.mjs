@@ -52,10 +52,18 @@ async function checkVenue(browser, v) {
       if (v.todayOnly && d.index > 0) continue;
       try {
         await v.pick(page, d);
-        const yaml = await snap(page);
-        const r = v.parse(tokens(yaml));
+        // Grids redraw after a date is picked: read again until slots show up.
+        let yaml = '';
+        let r = { courts: [], listed: [] };
+        for (let attempt = 0; attempt < 4; attempt++) {
+          if (attempt) await page.waitForTimeout(2500);
+          yaml = await snap(page);
+          r = v.parse(tokens(yaml));
+          if (r.courts.length && r.listed.length) break;
+        }
         if (!r.courts.length || !r.listed.length) {
           await writeFile(`debug/${v.id}-${d.iso}.yaml`, yaml);
+          if (d.index === 0) console.log(`  ${v.id} page outline (start):\n` + yaml.slice(0, 1500));
           throw new Error('no slots found in grid');
         }
         courts = r.courts.length > courts.length ? r.courts : courts;
@@ -71,7 +79,7 @@ async function checkVenue(browser, v) {
   } catch (e) {
     console.log(`${v.id}: FAILED ${e.message}`);
     await page.screenshot({ path: `debug/${v.id}.png`, fullPage: true }).catch(() => {});
-    await snap(page).then((y) => writeFile(`debug/${v.id}.yaml`, y)).catch(() => {});
+    await snap(page).then((y) => { console.log(`  ${v.id} page outline (start):\n` + y.slice(0, 1500)); return writeFile(`debug/${v.id}.yaml`, y); }).catch(() => {});
     return { ...base, status: 'error', error: String(e.message || e).slice(0, 200), checkedAt: new Date().toISOString(), courts: [], days: {} };
   } finally {
     await ctx.close();
