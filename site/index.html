@@ -127,12 +127,13 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .row a::after{content:" ›"}
 @media(max-width:600px){.row{flex-wrap:wrap}.row .why{max-width:none;text-align:start;flex-basis:100%;order:3}}
 .empty{text-align:center;color:var(--mute);padding:20px 0}
+.head .note{font-size:13px;color:var(--mute);margin:12px auto 0;max-width:52ch}
 .lead{margin:0 0 4px;color:var(--mute);font-size:15px}
 .row .tag{font-size:13px;color:var(--mute);background:var(--alt);border-radius:980px;padding:4px 12px;flex:none}
 </style>
 <section class="results">
   <div class="wrap">
-    <div class="head"><h2 id="headline">Loading…</h2><p id="subline"></p></div>
+    <div class="head"><h2 id="headline">Loading…</h2><p id="subline"></p><p class="note">Availability updates about every 15 minutes, so it may be a few minutes behind. Always confirm on the venue's page before paying.</p></div>
     <div class="grid" id="openList"></div>
     <div class="list" id="otherWrap"><h3>Not available at this time</h3><div id="otherList"></div></div>
     <div class="list" id="moreWrap"><h3>More courts in Tandag</h3><p class="lead">No online booking yet. Message or visit these courts to reserve.</p><div id="moreList"></div></div>
@@ -280,7 +281,7 @@ function render(){
 
   const fresh=D.venues.filter(v=>v.status==='ok'&&!v.stale).length;
   const total=D.venues.filter(v=>!['paused','linkonly','contact'].includes(v.status)).length;
-  $('updated').innerHTML=`<span class="dot"></span>Updated <b>${ago(D.generatedAt)}</b> · ${fresh} of ${total} venues checked`;
+  $('updated').innerHTML=`<span class="dot"></span>Near-live · updated <b>${ago(D.generatedAt)}</b> · refreshes about every 15 minutes`;
   try{localStorage.setItem('cf2',JSON.stringify({h:st.h,d:st.d}))}catch(e){}
 }
 
