@@ -334,14 +334,21 @@ $('hours').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('hm').addEventListener('click',e=>{const td=e.target.closest('td[data-h]');if(td){st.h=+td.dataset.h;render();$('find').scrollIntoView({behavior:'smooth'})}});
 $('d1').addEventListener('click',()=>{st.d=1;render()});
 $('d2').addEventListener('click',()=>{st.d=2;render()});
-/* ---- Usage tracking (GoatCounter). Set GC_CODE to your GoatCounter code to switch it on. ---- */
-const GC_CODE='';
-const track=(path,title)=>{try{window.goatcounter?.count?.({path,title:title||path,event:true})}catch(e){}};
-if(GC_CODE){
-  const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';
-  sc.dataset.goatcounter=`https://${GC_CODE}.goatcounter.com/count`;
-  sc.onload=()=>{if(location.hash==='#glance')track('glance/opened-direct','Opened straight to #glance')};
-  document.head.appendChild(sc);
+/* ---- Usage tracking. Fill in ONE of these to switch it on:
+   UMAMI_ID: the Website ID from cloud.umami.is   |   GA_ID: a Google Analytics ID like G-XXXXXXX ---- */
+const UMAMI_ID='', GA_ID='';
+const track=(path,title)=>{try{
+  const [kind,...rest]=path.split('/'),val=rest.join('/');
+  if(window.umami?.track)window.umami.track(path,{label:title||path});
+  if(window.gtag)window.gtag('event',kind.replace(/-/g,'_'),{value_label:val,event_label:title||path});
+}catch(e){}};
+const onTrackerReady=()=>{if(location.hash==='#glance')track('glance/opened-direct','Opened straight to #glance')};
+if(UMAMI_ID){
+  const sc=document.createElement('script');sc.defer=true;sc.src='https://cloud.umami.is/script.js';sc.dataset.websiteId=UMAMI_ID;
+  sc.onload=()=>setTimeout(onTrackerReady,300);document.head.appendChild(sc);
+}else if(GA_ID){
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID);
+  const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;sc.onload=onTrackerReady;document.head.appendChild(sc);
 }
 {let seen=false;const g=$('glance');
  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(!seen&&es.some(e=>e.isIntersecting)){seen=true;track('glance/viewed','Saw the day grid');io.disconnect()}},{threshold:.35});io.observe(g)}}

@@ -47,4 +47,4 @@ Banner photo by Laura Tang on Unsplash (https://unsplash.com/@lauratang), letter
 
 ## Usage tracking
 
-The page can send anonymous usage counts to GoatCounter (no cookies). It is off until `GC_CODE` near the end of `site/index.html` is set to your GoatCounter code. Events tracked: `glance/opened-direct`, `glance/viewed`, `pick-day/*`, `pick-time/*`, `pick-duration/*`, `book/<venue>`; page views, referrers, devices and locations come from GoatCounter itself.
+The page can send usage counts to Umami (no cookies) or Google Analytics. It is off until `UMAMI_ID` or `GA_ID` near the end of `site/index.html` is filled in. Events tracked: `glance/opened-direct`, `glance/viewed`, `pick-day/*`, `pick-time/*`, `pick-duration/*`, `book/<venue>`; page views, referrers, devices and locations come from the analytics tool itself.
