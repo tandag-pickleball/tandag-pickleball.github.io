@@ -175,6 +175,7 @@ function render(){
   for(const v of D.venues){
     const stale=v.stale?`Showing data from ${new Date(v.checkedAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'})}; the latest check failed.`:'';
     if(v.status==='paused'){other.push(card(v,[],'dim','Bookings paused'));continue}
+    if(v.status==='linkonly'){other.push(card(v,[],'dim','Check open slots on the venue’s own page'));continue}
     if(!known(v,day)){other.push(card(v,[],'dim',v.todayOnly&&day!==today?'Only today is checked for this venue':'Couldn’t check this venue',stale));continue}
     if(!listedAll(v,day,h,d)){other.push(card(v,[],'dim','Closed or not listed at this time',stale));continue}
     const l=freeCourts(v,day,h,d);const t=courtsOf(v,day).length;
@@ -198,7 +199,7 @@ function render(){
     return `<td class="${x===h?'sel':''}" data-h="${x}" style="background:${n===t?'var(--ball)':'#f2c23070'}" title="${n} of ${t} open">${n}</td>`}).join('')}</tr>`).join('')}</tbody>`;
 
   const fresh=D.venues.filter(v=>v.status==='ok'&&!v.stale).length;
-  $('updated').innerHTML=`Updated <b>${ago(D.generatedAt)}</b> · ${fresh} of ${D.venues.filter(v=>v.status!=='paused').length} venues checked`;
+  $('updated').innerHTML=`Updated <b>${ago(D.generatedAt)}</b> · ${fresh} of ${D.venues.filter(v=>!['paused','linkonly'].includes(v.status)).length} venues checked`;
   try{localStorage.setItem('cf2',JSON.stringify({h:st.h,d:st.d}))}catch(e){}
 }
 

@@ -29,6 +29,7 @@ async function previous() {
 
 async function checkVenue(browser, v) {
   const base = { id: v.id, name: v.name, loc: v.loc, url: v.url, price: v.price, todayOnly: !!v.todayOnly };
+  if (v.linkOnly) return { ...base, status: 'linkonly', checkedAt: new Date().toISOString(), courts: [], days: {} };
   const ctx = await browser.newContext({
     locale: 'en-US', timezoneId: 'Asia/Manila', viewport: { width: 1280, height: 1000 },
     userAgent: `${baseUA} ${UA_NOTE}`,

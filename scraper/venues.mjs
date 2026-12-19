@@ -188,6 +188,7 @@ export const VENUES = [
   {
     id: 'dz', name: 'Dink Zone', loc: 'Dayo-an · outdoor',
     url: 'https://dinkzone.sociaplay.app/', price: '₱200/hr day · ₱250 from 5 PM',
+    linkOnly: true, // its site has a bot check (Cloudflare), so it isn't read automatically
     ready: async (page) => {
       const slot = page.getByRole('button', { name: /, \d{1,2}(AM|PM)?\s?[–-]/i }).first();
       const start = page.getByRole('button', { name: /^(Book a court|Book)$/i }).first();
