@@ -26,7 +26,7 @@ if (!share) {
   console.log('stats: no Share URL set yet');
   process.exit(0);
 }
-if (prev?.ready && Date.now() - Date.parse(prev.generatedAt) < EVERY_MIN * 60e3 && !process.env.FORCE_STATS) {
+if (prev?.ready && prev.daily?.length === 30 && Date.now() - Date.parse(prev.generatedAt) < EVERY_MIN * 60e3 && !process.env.FORCE_STATS) {
   await writeFile(OUT, JSON.stringify(prev));
   console.log('stats: reusing numbers from', prev.generatedAt);
   process.exit(0);
