@@ -50,7 +50,7 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 
 <style>
 .hero{position:relative;text-align:center;padding:120px 0 110px;color:#fff;overflow:hidden;isolation:isolate;
-  background:#0b2a3f url("https://images.unsplash.com/photo-1711996151738-657bd95b7cdb?auto=format&fit=crop&w=2400&q=80") center 60%/cover no-repeat}
+  background:#0b2a3f url("hero.jpg") center 60%/cover no-repeat}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.35) 45%,rgba(0,0,0,.6) 100%)}
 .hero h1{text-shadow:0 2px 24px rgba(0,0,0,.25)}
 .hero p{color:rgba(255,255,255,.88)!important}
@@ -179,17 +179,18 @@ table.hm{border-collapse:separate;border-spacing:4px;font-size:13px;min-width:82
 <style>
 .dir{padding:80px 0 40px}
 .dir .head{margin-bottom:28px}
-.dlist{border-top:1px solid var(--hair)}
-.drow{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--hair)}
-.drow .n{width:28px;flex:none;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.dlist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:980px){.dlist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.dlist{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.drow{background:var(--alt);border-radius:16px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:2px;min-height:118px}
+.drow .n{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .drow .nm{flex:1}
-.drow .nm b{display:block;font-weight:600;font-size:17px}
-.drow .nm span{font-size:14px;color:var(--mute)}
-.drow .nm .nt{display:block;font-size:13px;color:light-dark(#bf4800,#ff9f0a);margin-top:2px}
-.drow .side{display:flex;align-items:center;gap:12px;flex:none}
-.drow .pill{font-size:14px;min-height:36px;padding:0 16px}
-.drow .tag{font-size:13px;color:var(--mute);background:var(--alt);border-radius:980px;padding:6px 12px}
-@media(max-width:600px){.drow{flex-wrap:wrap}.drow .side{flex-basis:100%;padding-left:44px}}
+.drow .nm b{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.drow .nm span{display:block;font-size:12px;color:var(--mute);line-height:1.35;margin-top:2px}
+.drow .nm .nt{color:light-dark(#bf4800,#ff9f0a);font-size:12px}
+.drow .side{margin-top:10px}
+.drow .pill{font-size:13px;min-height:32px;padding:0 14px}
+.drow .tag{display:inline-block;font-size:12px;color:var(--mute);background:var(--bg);border-radius:980px;padding:5px 10px;line-height:1.3}
 </style>
 <section class="dir" id="courts">
   <div class="wrap">
