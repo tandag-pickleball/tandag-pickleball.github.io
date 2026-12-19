@@ -336,7 +336,7 @@ $('d1').addEventListener('click',()=>{st.d=1;render()});
 $('d2').addEventListener('click',()=>{st.d=2;render()});
 /* ---- Usage tracking. Fill in ONE of these to switch it on:
    UMAMI_ID: the Website ID from cloud.umami.is   |   GA_ID: a Google Analytics ID like G-XXXXXXX ---- */
-const UMAMI_ID='', GA_ID='';
+const UMAMI_ID='147dd60e-a319-4de3-948c-a5194901c880', GA_ID='';
 const track=(path,title)=>{try{
   const [kind,...rest]=path.split('/'),val=rest.join('/');
   if(window.umami?.track)window.umami.track(path,{label:title||path});
