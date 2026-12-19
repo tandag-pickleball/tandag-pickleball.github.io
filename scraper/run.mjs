@@ -22,7 +22,10 @@ async function previous() {
   const [owner, name] = repo.split('/');
   if (!owner) return null;
   try {
-    const r = await fetch(`https://${owner.toLowerCase()}.github.io/${name}/availability.json`, { signal: AbortSignal.timeout(10000) });
+    const host = `${owner.toLowerCase()}.github.io`;
+    // A repo named "<owner>.github.io" is served at the site root.
+    const url = name.toLowerCase() === host ? `https://${host}/availability.json` : `https://${host}/${name}/availability.json`;
+    const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
     return r.ok ? await r.json() : null;
   } catch { return null; }
 }
