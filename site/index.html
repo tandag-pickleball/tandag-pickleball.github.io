@@ -59,7 +59,8 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .hero .status b{color:#fff}
 @media(max-width:600px){.hero{padding:88px 0 80px}}
 .hero h1{font-size:clamp(44px,8vw,80px);line-height:1.05;letter-spacing:-.03em;font-weight:700}
-.hero p{font-size:clamp(13px,3.6vw,24px);line-height:1.3;color:var(--mute);margin:14px auto 0;white-space:nowrap;font-weight:500}
+.hero p{font-size:clamp(19px,2.4vw,24px);line-height:1.3;color:var(--mute);margin:14px auto 0;max-width:30ch;font-weight:500}
+@media(min-width:768px){.hero p{max-width:none;white-space:nowrap}}
 .ctas{display:flex;gap:24px;justify-content:center;align-items:center;margin-top:30px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:980px;background:var(--blue);color:#fff;font-size:17px;border:0}
 .pill:hover{text-decoration:none;filter:brightness(1.08)}
@@ -262,6 +263,7 @@ function hoursFor(iso){
   return hs;
 }
 
+const rateText=v=>{const r=v.rates||{};const d=r.day,e=r.evening;const main=d&&e?(d===e?`₱${d}/hr`:`₱${Math.min(d,e)}–${Math.max(d,e)}/hr`):(d||e)?`₱${d||e}/hr`:'';return [main,v.price].filter(Boolean).join(' · ')};
 function card(v,list,note){
   const all=courtsOf(v,st.day),t=all.length,n=list.length;
   return `<article class="v open">
@@ -270,14 +272,14 @@ function card(v,list,note){
     <div class="big">${n}<span>of ${t} court${t>1?'s':''} open</span></div>
     <div class="meter" aria-hidden="true">${all.map(c=>`<i class="${list.includes(c)?'on':''}"></i>`).join('')}</div>
     <div class="ct">${list.map(esc).join(' · ')}</div>
-    ${v.price?`<div class="ct">${esc(v.price)}</div>`:''}
+    ${rateText(v)?`<div class="ct">${esc(rateText(v))}</div>`:''}
     ${v.note?`<div class="warn">${esc(v.note)}</div>`:''}${note?`<div class="warn">${esc(note)}</div>`:''}
     <div class="act"><a class="pill" href="${esc(v.url)}" target="_blank" rel="noopener">Book</a></div>
   </article>`;
 }
 const dirRow=(v,i)=>{
   const side=v.status==='contact'?`<span class="tag">${esc(v.how||'No online booking')}</span>`:v.url?`<a class="pill" href="${esc(v.url)}" target="_blank" rel="noopener">${v.status==='paused'?'Visit':'Book'}</a>`:'';
-  return `<div class="drow"><span class="n">${i+1}</span><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.loc)}</span>${v.note?`<span class="nt">${esc(v.note)}</span>`:''}</div><div class="side">${side}</div></div>`;
+  return `<div class="drow"><span class="n">${i+1}</span><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.loc)}</span>${rateText(v)?`<span>${esc(rateText(v))}</span>`:''}${v.note?`<span class="nt">${esc(v.note)}</span>`:''}</div><div class="side">${side}</div></div>`;
 };
 const row=(v,why,note)=>`<div class="row"><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.loc)}</span>${v.note?`<span class="nt">${esc(v.note)}</span>`:''}</div><div class="why">${esc(why)}${note?`<br>${esc(note)}`:''}</div><a href="${esc(v.url)}" target="_blank" rel="noopener">Visit</a></div>`;
 

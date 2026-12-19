@@ -175,21 +175,25 @@ export const VENUES = [
   {
     id: 'dv', name: 'DinkVille', loc: 'Tandag City',
     url: 'https://dinkville.net/#courts', price: '',
+    probePrice: true,
     ready: waitSlots(SLOT_DASH), pick: (p, d) => clickDate(p, d, ['button']), parse: parseDashGrid(/^Court \d+$/),
   },
   {
     id: 'sp', name: 'Smash Point', loc: 'National Hwy, Rosario, Tandag',
     url: 'https://smashpointpicklecenter.vercel.app', price: '',
+    probePrice: true,
     ready: waitSlots(SLOT_DASH), pick: (p, d) => clickDate(p, d, ['button']), parse: parseDashGrid(/^Court \d+( \(.+\))?$/i),
   },
   {
     id: 'sz', name: 'Smash Zone by Jerjen', loc: 'Purok Villa Julia, Rosario, Tandag',
     url: 'https://smashzone-jerjen.vercel.app', price: '',
+    probePrice: true,
     ready: waitSlots(SLOT_DASH), pick: (p, d) => clickDate(p, d, ['button']), parse: parseDashGrid(/^Court \d+( \(.+\))?$/i),
   },
   {
     id: 'pp', name: 'Paddle Place', loc: 'Soong, Tago · outdoor sand court',
     url: 'https://paddleplace.vercel.app/', price: 'Paddle rental ₱30/hr',
+    probePrice: true,
     ready: waitSlots(SLOT_DASH), pick: (p, d) => clickDate(p, d, ['button']), parse: parseDashGrid(/^Court \d+( \(.+\))?$/i),
   },
   {
@@ -220,6 +224,7 @@ export const VENUES = [
   {
     id: 'cc', name: 'Center Court', loc: 'San Agustin Sur (Dawis), Tandag · covered',
     url: 'https://centercourt-booking.vercel.app/', price: '',
+    probePrice: true,
     ready: waitSlots(SLOT_DASH), pick: (p, d) => clickDate(p, d, ['button']), parse: parseDashGrid(/^Court \d+( \(.+\))?$/i),
   },
   {

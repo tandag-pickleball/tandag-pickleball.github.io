@@ -5,7 +5,7 @@
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { VENUES } from './venues.mjs';
-import { manilaDays, settle, snap, tokens, BeyondError } from './lib.mjs';
+import { manilaDays, settle, snap, tokens, BeyondError, probeRates } from './lib.mjs';
 
 const DAYS = 30;
 const PARALLEL = 10;
@@ -54,6 +54,9 @@ async function checkVenue(browser, v) {
     }
 
     await v.ready(page);
+    let rates = {};
+    if (v.probePrice) rates = await probeRates(page).catch(() => ({}));
+    if (rates.day || rates.evening) base.rates = rates;
     const out = {};
     let courts = [];
     for (const d of days) {

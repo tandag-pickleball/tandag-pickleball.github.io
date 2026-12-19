@@ -119,3 +119,36 @@ export function rowMajor(courts, slots) {
   });
   return { courts, listed: [...listed].sort((a, b) => a - b), open };
 }
+
+// Reads a venue's hourly rate by selecting one open slot (no booking is made),
+// noting the new peso amount that appears in the selection summary, then unselecting.
+// Tries one daytime slot and one from 5 PM on, since many venues charge more at night.
+export async function probeRates(page) {
+  const amounts = async () => new Set(((await page.locator('body').innerText().catch(() => '')).match(/₱\s?[\d,]+/g) || []).map((x) => Number(x.replace(/[^\d]/g, ''))));
+  const slots = page.getByRole('button', { name: /^(\d{1,2})\s?(AM|PM)\s?-\s?\d{1,2}\s?(AM|PM)$/i });
+  const n = await slots.count();
+  const picks = {};
+  for (let i = 0; i < n; i++) {
+    const b = slots.nth(i);
+    if (await b.isDisabled().catch(() => true)) continue;
+    const m = ((await b.getAttribute('aria-label')) || (await b.innerText())).match(/^(\d{1,2})\s?(AM|PM)/i);
+    if (!m) continue;
+    const h = hour(m[1], m[2]);
+    const key = h >= 17 ? 'evening' : 'day';
+    if (picks[key] == null) picks[key] = i;
+    if (picks.day != null && picks.evening != null) break;
+  }
+  const rates = {};
+  for (const [key, i] of Object.entries(picks)) {
+    try {
+      const before = await amounts();
+      await slots.nth(i).click({ timeout: 5000 });
+      await page.waitForTimeout(700);
+      const after = [...(await amounts())].filter((a) => !before.has(a) && a >= 50 && a <= 5000);
+      await slots.nth(i).click({ timeout: 5000 }).catch(() => {});
+      await page.waitForTimeout(400);
+      if (after.length) rates[key] = Math.min(...after);
+    } catch {}
+  }
+  return rates;
+}
