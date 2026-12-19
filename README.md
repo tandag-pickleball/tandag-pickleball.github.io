@@ -2,7 +2,7 @@
 
 A free web page that shows which pickleball courts are open in Tandag City and nearby, for any hour in the next 7 days. About every 15 minutes, GitHub runs a checker that reads each venue's public booking page and updates the page. Players tap **Book** to finish on the venue's own site.
 
-Venues covered: Pickle Mill, Riverside Pickleball, Olympus Pickle Atrium (today only for now), DinkVille, Smash Point, Smash Zone by Jerjen, Paddle Place and Backyard Pickleball. Dink Zone is listed with a link only, because its site has a bot check. River Dinks is checked only for whether bookings are paused.
+Venues covered: Pickle Mill, Riverside Pickleball, Center Court, Paddle Ground, Olympus Pickle Atrium (today only for now), DinkVille, Smash Point, Smash Zone by Jerjen, Paddle Place and Backyard Pickleball. Dink Zone is listed with a link only, because its site has a bot check. River Dinks is checked only for whether bookings are paused. Courts without online booking (Smile&Serve, D’Seaside, The Playground, EDM Basketball Court, Campo Tandag, Sideout Playground) are listed under "More courts in Tandag"; add their Facebook or contact links in `scraper/venues.mjs` when you have them.
 
 ## Setup (about 15 minutes, one time)
 

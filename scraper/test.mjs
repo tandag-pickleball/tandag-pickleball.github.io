@@ -123,6 +123,14 @@ r = P.parseBackyard(t(`
 `));
 assert.deepEqual(r.open, { 'Court 1': [], 'Court 2': [15] });
 
+// Paddle Ground (lettered court, price next to it)
+r = P.parseDashGrid(/^Court (\d+|[A-Z])$/)(t(`
+- paragraph: Court A ₱250/hr
+- button "5am-6am"
+- button "7am-8am" [disabled]
+`));
+assert.deepEqual(r.open, { 'Court A': [5] });
+
 // Dink Zone
 r = P.parseSociaPlay(t(`
 - button "Main Court, 11AM–12PM, available"

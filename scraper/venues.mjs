@@ -87,7 +87,7 @@ function courtNames(T) {
   const out = [];
   for (const t of T) {
     if (t.role === 'button') continue;
-    for (const m of t.value.matchAll(/\bCourt \d+(?: \([^)]*\))?(?!\s*[–-]|\s*\d|:)/gi)) {
+    for (const m of t.value.matchAll(/\bCourt (?:\d+|[A-Z])\b(?: \([^)]*\))?(?!\s*[–-]|\s*\d|:)/g)) {
       if (!out.includes(m[0])) out.push(m[0]);
     }
   }
@@ -216,6 +216,23 @@ export const VENUES = [
     },
     pick: (p, d) => clickDate(p, d, ['button']), parse: parseBackyard,
   },
+  {
+    id: 'cc', name: 'Center Court', loc: 'San Agustin Sur (Dawis), Tandag · covered',
+    url: 'https://centercourt-booking.vercel.app/', price: '',
+    ready: waitSlots(SLOT_DASH), pick: (p, d) => clickDate(p, d, ['button']), parse: parseDashGrid(/^Court \d+( \(.+\))?$/i),
+  },
+  {
+    id: 'pg', name: 'Paddle Ground', loc: 'Pag-asa 1, Rosario, Tandag · outdoor',
+    url: 'https://paddleground.net/', price: '₱250/hr',
+    ready: waitSlots(SLOT_DASH), pick: (p, d) => clickDate(p, d, ['button']), parse: parseDashGrid(/^Court (\d+|[A-Z])$/),
+  },
+  // Venues without online booking: listed so players know they exist.
+  { id: 'ss', name: 'Smile&Serve Pickleball', loc: 'Tandag', url: '', price: '', contact: 'Book by sending them a message' },
+  { id: 'ds', name: 'D’Seaside Pickleball', loc: 'Tandag', url: '', price: '', contact: 'Book by sending them a message' },
+  { id: 'tp', name: 'The Playground – Pickleball Court', loc: 'Tandag', url: '', price: '', contact: 'Book by sending them a message' },
+  { id: 'edm', name: 'EDM Basketball Court', loc: 'Tandag', url: '', price: '', contact: 'No online booking' },
+  { id: 'ct', name: 'Campo Tandag', loc: 'Tandag', url: '', price: '', contact: 'No online booking' },
+  { id: 'so', name: 'Sideout Playground', loc: 'Tandag', url: '', price: '', contact: 'No online booking' },
   {
     id: 'rd', name: 'River Dinks', loc: 'Brgy. Quezon, Tandag',
     url: 'https://sursurpicklehub.ph/courts/river-dinks-iuyw', price: '₱250/hr',

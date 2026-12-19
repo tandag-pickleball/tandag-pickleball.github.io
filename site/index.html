@@ -127,12 +127,15 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .row a::after{content:" ›"}
 @media(max-width:600px){.row{flex-wrap:wrap}.row .why{max-width:none;text-align:start;flex-basis:100%;order:3}}
 .empty{text-align:center;color:var(--mute);padding:20px 0}
+.lead{margin:0 0 4px;color:var(--mute);font-size:15px}
+.row .tag{font-size:13px;color:var(--mute);background:var(--alt);border-radius:980px;padding:4px 12px;flex:none}
 </style>
 <section class="results">
   <div class="wrap">
     <div class="head"><h2 id="headline">Loading…</h2><p id="subline"></p></div>
     <div class="grid" id="openList"></div>
     <div class="list" id="otherWrap"><h3>Not available at this time</h3><div id="otherList"></div></div>
+    <div class="list" id="moreWrap"><h3>More courts in Tandag</h3><p class="lead">No online booking yet. Message or visit these courts to reserve.</p><div id="moreList"></div></div>
   </div>
 </section>
 
@@ -233,6 +236,7 @@ function card(v,list,note){
     <div class="act"><a class="pill" href="${esc(v.url)}" target="_blank" rel="noopener">Book</a></div>
   </article>`;
 }
+const tagRow=v=>`<div class="row"><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.loc)}</span></div><span class="tag">${esc(v.note||'No online booking')}</span>${v.url?`<a href="${esc(v.url)}" target="_blank" rel="noopener">Visit</a>`:''}</div>`;
 const row=(v,why,note)=>`<div class="row"><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.loc)}</span></div><div class="why">${esc(why)}${note?`<br>${esc(note)}`:''}</div><a href="${esc(v.url)}" target="_blank" rel="noopener">Visit</a></div>`;
 
 function render(){
@@ -247,7 +251,9 @@ function render(){
   $('d1').setAttribute('aria-pressed',st.d===1);$('d2').setAttribute('aria-pressed',st.d===2);
 
   const {day,h,d}=st,open=[],other=[];
-  for(const v of D.venues){
+  const live=D.venues.filter(v=>v.status!=='contact'),more=D.venues.filter(v=>v.status==='contact');
+  $('moreList').innerHTML=more.map(tagRow).join('');$('moreWrap').style.display=more.length?'':'none';
+  for(const v of live){
     const stale=v.stale?`Last checked ${new Date(v.checkedAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'})}.`:'';
     if(v.status==='paused'){other.push(row(v,'Bookings paused'));continue}
     if(v.status==='linkonly'){other.push(row(v,'Check open slots on the venue’s own page'));continue}
@@ -267,13 +273,13 @@ function render(){
   $('otherWrap').style.display=other.length?'':'none';
   $('dayTitle').textContent=`${dl.long} at a glance.`;
 
-  $('hm').innerHTML=`<thead><tr><th></th>${hs.map(x=>`<th>${lab(x).replace(' ','<br>')}</th>`).join('')}</tr></thead><tbody>${D.venues.map(v=>`<tr><th class="vn">${esc(v.name)}</th>${hs.map(x=>{
+  $('hm').innerHTML=`<thead><tr><th></th>${hs.map(x=>`<th>${lab(x).replace(' ','<br>')}</th>`).join('')}</tr></thead><tbody>${live.map(v=>`<tr><th class="vn">${esc(v.name)}</th>${hs.map(x=>{
     if(!known(v,day)||!dayOf(v,day).listed.includes(x))return `<td class="x">–</td>`;
     const n=freeCourts(v,day,x,1).length,t=courtsOf(v,day).length,s=x===h?' sel':'';
     return `<td class="${!n?'z':n===t?'a':'s'}${s}" data-h="${x}" title="${n} of ${t} open">${n}</td>`}).join('')}</tr>`).join('')}</tbody>`;
 
   const fresh=D.venues.filter(v=>v.status==='ok'&&!v.stale).length;
-  const total=D.venues.filter(v=>!['paused','linkonly'].includes(v.status)).length;
+  const total=D.venues.filter(v=>!['paused','linkonly','contact'].includes(v.status)).length;
   $('updated').innerHTML=`<span class="dot"></span>Updated <b>${ago(D.generatedAt)}</b> · ${fresh} of ${total} venues checked`;
   try{localStorage.setItem('cf2',JSON.stringify({h:st.h,d:st.d}))}catch(e){}
 }
