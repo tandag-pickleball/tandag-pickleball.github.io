@@ -26,7 +26,7 @@ if (!share) {
   console.log('stats: no Share URL set yet');
   process.exit(0);
 }
-if (prev?.ready && prev.daily?.length === 30 && Date.now() - Date.parse(prev.generatedAt) < EVERY_MIN * 60e3 && !process.env.FORCE_STATS) {
+if (prev?.ready && prev.v === 2 && Date.now() - Date.parse(prev.generatedAt) < EVERY_MIN * 60e3 && !process.env.FORCE_STATS) {
   await writeFile(OUT, JSON.stringify(prev));
   console.log('stats: reusing numbers from', prev.generatedAt);
   process.exit(0);
@@ -68,11 +68,9 @@ try {
   // Busiest hour of the day and day of the week, from hourly views over 4 weeks (Manila time).
   const byHour = Array(24).fill(0), byDow = Array(7).fill(0);
   for (const p of hourly.views) {
-    // Umami gives local Manila times ("2026-12-19 13:00:00") when asked with timezone;
-    // a time with Z or an offset is converted to Manila here.
-    const s = String(p.x).replace(' ', 'T');
-    const zoned = /[zZ]|[+-]\d\d:?\d\d$/.test(s);
-    const local = zoned ? new Date(Date.parse(s) + 8 * 36e5) : new Date(s + 'Z');
+    // Umami writes the time in the requested timezone (Manila), even when it adds a Z,
+    // so the digits are read as they are.
+    const local = new Date(String(p.x).slice(0, 19).replace(' ', 'T') + 'Z');
     byHour[local.getUTCHours()] += Number(p.y);
     byDow[local.getUTCDay()] += Number(p.y);
   }
@@ -80,7 +78,7 @@ try {
   const one = (name) => events.find((e) => e.x === name)?.y || 0;
 
   const out = {
-    ready: true, generatedAt: new Date().toISOString(), windowDays: 30,
+    ready: true, v: 2, generatedAt: new Date().toISOString(), windowDays: 30,
     totals: now30, previous: prev30,
     // Umami leaves out days with no visits, so fill every one of the last 30 Manila days.
     daily: (() => {
