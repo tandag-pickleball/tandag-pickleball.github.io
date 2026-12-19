@@ -43,6 +43,9 @@ async function checkVenue(browser, v) {
   try {
     await page.goto(v.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await settle(page, 2500);
+    // The image the venue's own site sets for link previews (og:image), if any.
+    const og = await page.evaluate(() => (document.querySelector('meta[property="og:image"],meta[name="og:image"],meta[name="twitter:image"],meta[property="twitter:image"]') || {}).content || '').catch(() => '');
+    if (og) { try { base.ogImage = new URL(og, page.url()).href; } catch {} }
 
     if (v.statusOnly) {
       const body = await page.locator('body').innerText();
