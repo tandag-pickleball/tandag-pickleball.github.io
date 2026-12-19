@@ -106,6 +106,23 @@ r = P.parseDashGrid(/^Court \d+( \(.+\))?$/i)(t(`
 `));
 assert.deepEqual(r.open, { 'Court 1': [9] });
 
+// Court names run together
+r = P.parseDashGrid(/^Court \d+( \(.+\))?$/i)(t(`
+- text: Court 1 Court 2 Court 3 (OUTDOOR) MORNING
+- button "9AM-10AM"
+- button "9AM-10AM" [disabled]
+- button "9AM-10AM"
+`));
+assert.deepEqual(r.courts, ['Court 1', 'Court 2', 'Court 3 (OUTDOOR)']);
+assert.deepEqual(r.open, { 'Court 1': [9], 'Court 2': [], 'Court 3 (OUTDOOR)': [9] });
+r = P.parseBackyard(t(`
+- text: Vacant Selected Pending Booked N/A Court 1 Court 2 Evening 3 PM – 12 AM
+- text: 3 PM – 4 PM
+- button "Booked"
+- button "Vacant Tap to add · ₱300"
+`));
+assert.deepEqual(r.open, { 'Court 1': [], 'Court 2': [15] });
+
 // Dink Zone
 r = P.parseSociaPlay(t(`
 - button "Main Court, 11AM–12PM, available"

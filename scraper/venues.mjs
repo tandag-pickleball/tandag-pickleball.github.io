@@ -81,14 +81,24 @@ function parseOlympus(T) {
   return { courts, listed, open };
 }
 
+// Court names can arrive run together ("Court 1 Court 2 Court 3 (OUTDOOR)"),
+// so find every "Court N" / "Court N (…)" inside non-button text.
+function courtNames(T) {
+  const out = [];
+  for (const t of T) {
+    if (t.role === 'button') continue;
+    for (const m of t.value.matchAll(/\bCourt \d+(?: \([^)]*\))?(?!\s*[–-]|\s*\d|:)/gi)) {
+      if (!out.includes(m[0])) out.push(m[0]);
+    }
+  }
+  return out;
+}
+
 // DinkVille and the shared template (Smash Point, Smash Zone, Paddle Place):
 // court labels, then slot buttons "9AM-10AM" row by row; disabled = taken.
 function parseDashGrid(courtRe) {
   return (T) => {
-    let courts = [];
-    for (const t of T) {
-      if (t.role !== 'button' && courtRe.test(t.value) && !courts.includes(t.value)) courts.push(t.value);
-    }
+    let courts = courtNames(T).filter((c) => courtRe.test(c));
     if (!courts.length) courts = ['Court 1'];
     const slots = [];
     for (const t of T) {
@@ -122,10 +132,7 @@ function parseSociaPlay(T) {
 // Backyard (Base44): time label "3 PM – 4 PM", then one button per court
 // reading "Vacant ..." when free.
 function parseBackyard(T) {
-  const courts = [];
-  for (const t of T) {
-    if (t.role !== 'button' && /^Court \d+$/.test(t.value) && !courts.includes(t.value)) courts.push(t.value);
-  }
+  const courts = courtNames(T).filter((c) => /^Court \d+$/.test(c));
   const slots = [];
   let h = null;
   for (const t of T) {
