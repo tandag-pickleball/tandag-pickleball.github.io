@@ -179,7 +179,11 @@ table.hm{border-collapse:separate;border-spacing:4px;font-size:13px;min-width:82
 .dlist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media(max-width:980px){.dlist{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.dlist{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-.drow{background:var(--alt);border-radius:16px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:2px;min-height:118px}
+.drow{background:var(--alt);border-radius:16px;padding:0 14px 12px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.drow .ph{position:relative;margin:0 -14px 10px;aspect-ratio:16/9;background:#1f4f8f}
+.drow .ph img{width:100%;height:100%;object-fit:cover;object-position:75% 50%;display:block}
+.drow .ph .src{position:absolute;right:6px;bottom:5px;font-size:10px;color:#fff;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px}
+.drow .ph.none{background:#2a5ea8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect x='20' y='12' width='120' height='66' fill='%233a77c9' stroke='%23fff' stroke-opacity='.75' stroke-width='1.5'/%3E%3Cline x1='80' y1='12' x2='80' y2='78' stroke='%23fff' stroke-opacity='.9' stroke-width='2'/%3E%3Cline x1='62' y1='12' x2='62' y2='78' stroke='%23fff' stroke-opacity='.6'/%3E%3Cline x1='98' y1='12' x2='98' y2='78' stroke='%23fff' stroke-opacity='.6'/%3E%3Cline x1='20' y1='45' x2='62' y2='45' stroke='%23fff' stroke-opacity='.6'/%3E%3Cline x1='98' y1='45' x2='140' y2='45' stroke='%23fff' stroke-opacity='.6'/%3E%3C/svg%3E") center/cover no-repeat;opacity:.9}
 .drow .n{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .drow .nm{flex:1}
 .drow .nm b{display:block;font-weight:600;font-size:15px;line-height:1.25}
@@ -270,7 +274,8 @@ function card(v,list,note){
 }
 const dirRow=(v,i)=>{
   const side=v.status==='contact'?`<span class="tag">${esc(v.how||'No online booking')}</span>`:v.url?`<a class="pill" href="${esc(v.url)}" target="_blank" rel="noopener">${v.status==='paused'?'Visit':'Book'}</a>`:'';
-  return `<div class="drow"><span class="n">${i+1}</span><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.loc)}</span>${v.note?`<span class="nt">${esc(v.note)}</span>`:''}</div><div class="side">${side}</div></div>`;
+  const ph=v.showPhoto&&v.ogImage?`<div class="ph"><img src="${esc(v.ogImage)}" alt="${esc(v.name)} court" loading="lazy"><span class="src">Photo: ${esc(v.name)}’s website</span></div>`:`<div class="ph none" aria-hidden="true"></div>`;
+  return `<div class="drow">${ph}<span class="n">${i+1}</span><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.loc)}</span>${v.note?`<span class="nt">${esc(v.note)}</span>`:''}</div><div class="side">${side}</div></div>`;
 };
 const row=(v,why,note)=>`<div class="row"><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.loc)}</span>${v.note?`<span class="nt">${esc(v.note)}</span>`:''}</div><div class="why">${esc(why)}${note?`<br>${esc(note)}`:''}</div><a href="${esc(v.url)}" target="_blank" rel="noopener">Visit</a></div>`;
 

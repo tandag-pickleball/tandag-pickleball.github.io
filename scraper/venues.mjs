@@ -190,6 +190,7 @@ export const VENUES = [
   {
     id: 'pp', name: 'Paddle Place', loc: 'Soong, Tago · outdoor sand court',
     url: 'https://paddleplace.vercel.app/', price: 'Paddle rental ₱30/hr',
+    showPhoto: true, // its site's link-preview image shows the court (others are logos)
     ready: waitSlots(SLOT_DASH), pick: (p, d) => clickDate(p, d, ['button']), parse: parseDashGrid(/^Court \d+( \(.+\))?$/i),
   },
   {
