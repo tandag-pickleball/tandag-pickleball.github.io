@@ -55,17 +55,53 @@ export async function settle(page, ms = 1200) {
   await page.waitForTimeout(ms);
 }
 
+export class BeyondError extends Error {}
+
+// Pages a venue's date strip forward: a "Next" button if it has one, otherwise the
+// arrow button that sits right after the last date in the strip.
+async function nextDates(page) {
+  const named = page.getByRole('button', { name: /^next( week)?$/i });
+  if (await named.count()) {
+    const b = named.first();
+    if (await b.isDisabled().catch(() => false)) return false;
+    await b.click({ timeout: 5000 });
+    return true;
+  }
+  return page.evaluate(() => {
+    const isDate = (t) => /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/i.test(t) && /\d/.test(t);
+    const dates = [...document.querySelectorAll('button,[role=tab]')].filter((b) => isDate(b.textContent.replace(/\s+/g, ' ')));
+    if (!dates.length) return false;
+    let el = dates[dates.length - 1];
+    for (let i = 0; i < 4 && el; i++) {
+      let sib = el.nextElementSibling;
+      while (sib && !(sib.matches('button') || sib.querySelector('button'))) sib = sib.nextElementSibling;
+      if (sib) {
+        const b = sib.matches('button') ? sib : sib.querySelector('button');
+        if (b.disabled || isDate(b.textContent)) return false;
+        b.click();
+        return true;
+      }
+      el = el.parentElement;
+    }
+    return false;
+  });
+}
+
 export async function clickDate(page, d, roles = ['button', 'tab']) {
   const re = dateRe(d);
-  for (const role of roles) {
-    const loc = page.getByRole(role, { name: re });
-    if (await loc.count()) {
-      await loc.first().click({ timeout: 8000 });
-      await settle(page);
-      return;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    for (const role of roles) {
+      const loc = page.getByRole(role, { name: re });
+      if (await loc.count()) {
+        await loc.first().click({ timeout: 8000 });
+        await settle(page);
+        return;
+      }
     }
+    if (!(await nextDates(page))) break;
+    await settle(page, 900);
   }
-  throw new Error(`date ${d.iso} not shown on page`);
+  throw new BeyondError(`date ${d.iso} not offered yet`);
 }
 
 export async function snap(page) {

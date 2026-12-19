@@ -239,14 +239,14 @@ const lab=h=>{const x=h%24,n=x%12||12;return n+' '+(x<12?'AM':'PM')};
 const R=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i);
 const manilaISO=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila'}).format(new Date());
 const manilaHour=()=>{const h=+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',hour:'numeric',hourCycle:'h23'}).format(new Date());return h<5?h+24:h};
-const dayLabel=(iso,i)=>{const d=new Date(iso+'T12:00:00+08:00');const w=d.toLocaleDateString('en-US',{weekday:'short',timeZone:'Asia/Manila'});const n=d.toLocaleDateString('en-US',{day:'numeric',month:'short',timeZone:'Asia/Manila'});return {top:i===0?'Today':w,sub:n,long:i===0?'Today':d.toLocaleDateString('en-US',{weekday:'long',timeZone:'Asia/Manila'})}};
+const dayLabel=(iso,i)=>{const d=new Date(iso+'T12:00:00+08:00');/* 30 days ahead */const w=d.toLocaleDateString('en-US',{weekday:'short',timeZone:'Asia/Manila'});const n=d.toLocaleDateString('en-US',{day:'numeric',month:'short',timeZone:'Asia/Manila'});return {top:i===0?'Today':w,sub:n,long:i===0?'Today':d.toLocaleDateString('en-US',{weekday:'long',timeZone:'Asia/Manila'})}};
 const ago=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
 
 let D=null,st={day:null,h:19,d:1};
 try{const s=JSON.parse(localStorage.getItem('cf2')||'{}');if(s.h)st.h=s.h;if(s.d===2)st.d=2}catch(e){}
 
 const dayOf=(v,iso)=>v.days?.[iso];
-const known=(v,iso)=>{const x=dayOf(v,iso);return x&&!x.error};
+const known=(v,iso)=>{const x=dayOf(v,iso);return x&&!x.error&&!x.beyond};
 const courtsOf=(v,iso)=>Object.keys(dayOf(v,iso)?.open||{});
 const freeCourts=(v,iso,h,d)=>{const x=dayOf(v,iso);return courtsOf(v,iso).filter(c=>R(h,h+d-1).every(k=>x.open[c].includes(k)))};
 const listedAll=(v,iso,h,d)=>R(h,h+d-1).every(k=>dayOf(v,iso).listed.includes(k));
@@ -297,6 +297,7 @@ function render(){
     const stale=v.stale?`Last checked ${new Date(v.checkedAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'})}.`:'';
     if(v.status==='paused'){other.push(row(v,'Bookings paused'));continue}
     if(v.status==='linkonly'){other.push(row(v,'Check open slots on the venue’s own page'));continue}
+    if(dayOf(v,day)?.beyond){other.push(row(v,'Bookings not open yet for this date'));continue}
     if(!known(v,day)){other.push(row(v,v.todayOnly&&day!==today?'Only today is checked for this venue':'Couldn’t check this venue',stale));continue}
     if(!listedAll(v,day,h,d)){other.push(row(v,'Closed at this time',stale));continue}
     const l=freeCourts(v,day,h,d);

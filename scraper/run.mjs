@@ -5,10 +5,10 @@
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { VENUES } from './venues.mjs';
-import { manilaDays, settle, snap, tokens } from './lib.mjs';
+import { manilaDays, settle, snap, tokens, BeyondError } from './lib.mjs';
 
-const DAYS = 7;
-const PARALLEL = 5;
+const DAYS = 30;
+const PARALLEL = 10;
 const OUT = 'site/availability.json';
 const only = process.argv.slice(2);
 const days = manilaDays(DAYS);
@@ -77,11 +77,17 @@ async function checkVenue(browser, v) {
         courts = r.courts.length > courts.length ? r.courts : courts;
         out[d.iso] = { listed: r.listed, open: r.open };
       } catch (e) {
+        if (e instanceof BeyondError) {
+          // Venue's calendar doesn't reach this far: later dates won't either.
+          for (const later of days.filter((x) => x.index >= d.index)) out[later.iso] = { beyond: true };
+          console.log(`  ${v.id}: bookings open ${d.index} day(s) ahead`);
+          break;
+        }
         out[d.iso] = { error: String(e.message || e).slice(0, 200) };
         console.log(`  ${v.id} ${d.iso}: ${out[d.iso].error}`);
       }
     }
-    const okDays = Object.values(out).filter((x) => !x.error).length;
+    const okDays = Object.values(out).filter((x) => !x.error && !x.beyond).length;
     console.log(`${v.id}: ${okDays} day(s) read in ${((Date.now() - started) / 1000).toFixed(0)}s`);
     return { ...base, status: okDays ? 'ok' : 'error', checkedAt: new Date().toISOString(), courts, days: out };
   } catch (e) {
