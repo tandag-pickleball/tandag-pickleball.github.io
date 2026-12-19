@@ -31,8 +31,8 @@ async function previous() {
 }
 
 async function checkVenue(browser, v) {
-  const base = { id: v.id, name: v.name, loc: v.loc, url: v.url, price: v.price, todayOnly: !!v.todayOnly };
-  if (v.contact) return { ...base, status: 'contact', note: v.contact, courts: [], days: {} };
+  const base = { id: v.id, name: v.name, loc: v.loc, url: v.url, price: v.price, todayOnly: !!v.todayOnly, ...(v.note ? { note: v.note } : {}) };
+  if (v.contact) return { ...base, status: 'contact', how: v.contact, courts: [], days: {} };
   if (v.linkOnly) return { ...base, status: 'linkonly', checkedAt: new Date().toISOString(), courts: [], days: {} };
   const ctx = await browser.newContext({
     locale: 'en-US', timezoneId: 'Asia/Manila', viewport: { width: 1280, height: 1000 },

@@ -44,12 +44,12 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="12" cy="13.5" r="1.3" fill="currentColor"/><circle cx="8.5" cy="16" r="1.3" fill="currentColor"/><circle cx="15.5" cy="16" r="1.3" fill="currentColor"/></svg>
       Tandag Courts
     </a>
-    <nav aria-label="Sections"><a href="#find">Find a court</a><a href="#glance">At a glance</a><a href="#about">How it works</a></nav>
+    <nav aria-label="Sections"><a href="#find">Find a court</a><a href="#glance">At a glance</a><a href="#courts">All courts</a><a href="#about">How it works</a></nav>
   </div>
 </header>
 
 <style>
-.hero{text-align:center;padding:84px 0 48px;background:var(--alt)}
+.hero{text-align:center;padding:84px 0 56px;background:var(--alt)}
 .hero h1{font-size:clamp(44px,8vw,80px);line-height:1.05;letter-spacing:-.03em;font-weight:700}
 .hero p{font-size:clamp(19px,2.4vw,24px);line-height:1.3;color:var(--mute);margin:14px auto 0;max-width:30ch;font-weight:500}
 .ctas{display:flex;gap:24px;justify-content:center;align-items:center;margin-top:30px;flex-wrap:wrap}
@@ -59,6 +59,11 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .more::after{content:" ›"}
 .status{margin-top:28px;font-size:14px;color:var(--mute)}
 .status b{color:var(--ink);font-weight:600}
+.heroimg{margin:44px auto 0;max-width:1080px}
+.heroimg img{display:block;width:100%;height:auto;aspect-ratio:2000/860;object-fit:cover;border-radius:28px;background:#dfe7f0}
+.heroimg figcaption{font-size:11px;color:var(--mute);margin-top:10px}
+.heroimg figcaption a{color:inherit;text-decoration:underline}
+@media(max-width:600px){.heroimg img{aspect-ratio:4/3;border-radius:20px}}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#30d158;margin-inline-end:6px;vertical-align:1px;box-shadow:0 0 0 0 rgba(48,209,88,.5);animation:pulse 2.4s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(48,209,88,0)}100%{box-shadow:0 0 0 0 rgba(48,209,88,0)}}
 </style>
@@ -68,6 +73,7 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
     <p>Every open pickleball court in Tandag, in one place.</p>
     <div class="ctas"><a class="pill" href="#find">Find a court</a><a class="more" href="#glance">See the whole day</a></div>
     <div class="status" id="updated"><span class="dot"></span>Loading the latest availability…</div>
+    <figure class="heroimg"><img src="https://images.unsplash.com/photo-1711996151738-657bd95b7cdb?auto=format&fit=crop&w=2000&h=860&q=80" alt="A yellow pickleball resting on a blue and green court" width="2000" height="860" fetchpriority="high"><figcaption>Photo by <a href="https://unsplash.com/@lauratang?utm_source=tandag_courts&utm_medium=referral" target="_blank" rel="noopener">Laura Tang</a> on <a href="https://unsplash.com/?utm_source=tandag_courts&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></figcaption></figure>
   </div>
 </section>
 
@@ -129,6 +135,7 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .empty{text-align:center;color:var(--mute);padding:20px 0}
 .head .note{font-size:13px;color:var(--mute);margin:12px auto 0;max-width:52ch}
 .lead{margin:0 0 4px;color:var(--mute);font-size:15px}
+.row .nm .nt,.v .nt{display:block;font-size:13px;color:light-dark(#bf4800,#ff9f0a);margin-top:2px}
 .row .tag{font-size:13px;color:var(--mute);background:var(--alt);border-radius:980px;padding:4px 12px;flex:none}
 </style>
 <section class="results">
@@ -136,7 +143,6 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
     <div class="head"><h2 id="headline">Loading…</h2><p id="subline"></p><p class="note">Availability updates about every 15 minutes, so it may be a few minutes behind. Always confirm on the venue's page before paying.</p></div>
     <div class="grid" id="openList"></div>
     <div class="list" id="otherWrap"><h3>Not available at this time</h3><div id="otherList"></div></div>
-    <div class="list" id="moreWrap"><h3>More courts in Tandag</h3><p class="lead">No online booking yet. Message or visit these courts to reserve.</p><div id="moreList"></div></div>
   </div>
 </section>
 
@@ -162,6 +168,28 @@ table.hm{border-collapse:separate;border-spacing:4px;font-size:13px;min-width:82
     <div class="head"><h2 id="dayTitle">The whole day at a glance.</h2><p>Open courts per venue, per hour. Tap any cell to jump to that time.</p></div>
     <div class="tbl scroll"><table class="hm" id="hm"></table></div>
     <div class="key"><span><i style="background:var(--blue)"></i>All courts open</span><span><i style="background:var(--tint)"></i>Some open</span><span><i style="background:var(--card);box-shadow:inset 0 0 0 1px var(--hair)"></i>Fully booked</span><span>– Closed or not checked</span></div>
+  </div>
+</section>
+
+<style>
+.dir{padding:80px 0 40px}
+.dir .head{margin-bottom:28px}
+.dlist{border-top:1px solid var(--hair)}
+.drow{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--hair)}
+.drow .n{width:28px;flex:none;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.drow .nm{flex:1}
+.drow .nm b{display:block;font-weight:600;font-size:17px}
+.drow .nm span{font-size:14px;color:var(--mute)}
+.drow .nm .nt{display:block;font-size:13px;color:light-dark(#bf4800,#ff9f0a);margin-top:2px}
+.drow .side{display:flex;align-items:center;gap:12px;flex:none}
+.drow .pill{font-size:14px;min-height:36px;padding:0 16px}
+.drow .tag{font-size:13px;color:var(--mute);background:var(--alt);border-radius:980px;padding:6px 12px}
+@media(max-width:600px){.drow{flex-wrap:wrap}.drow .side{flex-basis:100%;padding-left:44px}}
+</style>
+<section class="dir" id="courts">
+  <div class="wrap">
+    <div class="head"><h2>Every court in Tandag.</h2><p>All the pickleball courts we know of, with a booking link where there is one.</p></div>
+    <div class="dlist" id="dirList"></div>
   </div>
 </section>
 
@@ -233,12 +261,15 @@ function card(v,list,note){
     <div class="meter" aria-hidden="true">${all.map(c=>`<i class="${list.includes(c)?'on':''}"></i>`).join('')}</div>
     <div class="ct">${list.map(esc).join(' · ')}</div>
     ${v.price?`<div class="ct">${esc(v.price)}</div>`:''}
-    ${note?`<div class="warn">${esc(note)}</div>`:''}
+    ${v.note?`<div class="warn">${esc(v.note)}</div>`:''}${note?`<div class="warn">${esc(note)}</div>`:''}
     <div class="act"><a class="pill" href="${esc(v.url)}" target="_blank" rel="noopener">Book</a></div>
   </article>`;
 }
-const tagRow=v=>`<div class="row"><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.loc)}</span></div><span class="tag">${esc(v.note||'No online booking')}</span>${v.url?`<a href="${esc(v.url)}" target="_blank" rel="noopener">Visit</a>`:''}</div>`;
-const row=(v,why,note)=>`<div class="row"><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.loc)}</span></div><div class="why">${esc(why)}${note?`<br>${esc(note)}`:''}</div><a href="${esc(v.url)}" target="_blank" rel="noopener">Visit</a></div>`;
+const dirRow=(v,i)=>{
+  const side=v.status==='contact'?`<span class="tag">${esc(v.how||'No online booking')}</span>`:v.url?`<a class="pill" href="${esc(v.url)}" target="_blank" rel="noopener">${v.status==='paused'?'Visit':'Book'}</a>`:'';
+  return `<div class="drow"><span class="n">${i+1}</span><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.loc)}</span>${v.note?`<span class="nt">${esc(v.note)}</span>`:''}</div><div class="side">${side}</div></div>`;
+};
+const row=(v,why,note)=>`<div class="row"><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.loc)}</span>${v.note?`<span class="nt">${esc(v.note)}</span>`:''}</div><div class="why">${esc(why)}${note?`<br>${esc(note)}`:''}</div><a href="${esc(v.url)}" target="_blank" rel="noopener">Visit</a></div>`;
 
 function render(){
   if(!D)return;
@@ -252,8 +283,8 @@ function render(){
   $('d1').setAttribute('aria-pressed',st.d===1);$('d2').setAttribute('aria-pressed',st.d===2);
 
   const {day,h,d}=st,open=[],other=[];
-  const live=D.venues.filter(v=>v.status!=='contact'),more=D.venues.filter(v=>v.status==='contact');
-  $('moreList').innerHTML=more.map(tagRow).join('');$('moreWrap').style.display=more.length?'':'none';
+  const live=D.venues.filter(v=>v.status!=='contact');
+  $('dirList').innerHTML=D.venues.map(dirRow).join('');
   for(const v of live){
     const stale=v.stale?`Last checked ${new Date(v.checkedAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'})}.`:'';
     if(v.status==='paused'){other.push(row(v,'Bookings paused'));continue}
@@ -261,10 +292,10 @@ function render(){
     if(!known(v,day)){other.push(row(v,v.todayOnly&&day!==today?'Only today is checked for this venue':'Couldn’t check this venue',stale));continue}
     if(!listedAll(v,day,h,d)){other.push(row(v,'Closed at this time',stale));continue}
     const l=freeCourts(v,day,h,d);
+    const none=Object.values(dayOf(v,day).open).every(a=>!a.length);
     if(l.length)open.push([l.length,card(v,l,stale)]);
-    else other.push(row(v,'Fully booked',stale));
+    else other.push(row(v,none?'No open slots this day':'Fully booked',stale));
   }
-  open.sort((a,b)=>b[0]-a[0]);
   const courts=open.reduce((a,x)=>a+x[0],0);
   const dl=dayLabel(day,isos.indexOf(day));
   $('headline').textContent=hs.length?(open.length?`${open.length} venue${open.length>1?'s':''} free at ${lab(h)}.`:`Nothing free at ${lab(h)}.`):'That’s it for today.';

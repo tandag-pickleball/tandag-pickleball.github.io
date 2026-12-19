@@ -196,6 +196,7 @@ export const VENUES = [
     id: 'dz', name: 'Dink Zone', loc: 'Dayo-an · outdoor',
     url: 'https://dinkzone.sociaplay.app/', price: '₱200/hr day · ₱250 from 5 PM',
     linkOnly: true, // its site has a bot check (Cloudflare), so it isn't read automatically
+    note: 'Open slots aren’t shown here. Check them on the venue’s page.',
     ready: async (page) => {
       const slot = page.getByRole('button', { name: /, \d{1,2}(AM|PM)?\s?[–-]/i }).first();
       const start = page.getByRole('button', { name: /^(Book a court|Book)$/i }).first();
@@ -229,7 +230,7 @@ export const VENUES = [
   // Venues without online booking: listed so players know they exist.
   { id: 'ss', name: 'Smile&Serve Pickleball', loc: 'Tandag', url: '', price: '', contact: 'Book by sending them a message' },
   { id: 'ds', name: 'D’Seaside Pickleball', loc: 'Tandag', url: '', price: '', contact: 'Book by sending them a message' },
-  { id: 'tp', name: 'The Playground – Pickleball Court', loc: 'Tandag', url: '', price: '', contact: 'Book by sending them a message' },
+  { id: 'tp', name: 'The Playground – Pickleball Court', loc: 'Tandag', url: '', price: '', contact: 'Book by sending them a message', note: 'Temporarily closed' },
   { id: 'edm', name: 'EDM Basketball Court', loc: 'Tandag', url: '', price: '', contact: 'No online booking' },
   { id: 'ct', name: 'Campo Tandag', loc: 'Tandag', url: '', price: '', contact: 'No online booking' },
   { id: 'so', name: 'Sideout Playground', loc: 'Tandag', url: '', price: '', contact: 'No online booking' },
@@ -237,7 +238,12 @@ export const VENUES = [
     id: 'rd', name: 'River Dinks', loc: 'Brgy. Quezon, Tandag',
     url: 'https://sursurpicklehub.ph/courts/river-dinks-iuyw', price: '₱250/hr',
     statusOnly: true, // only checks whether bookings are paused
+    note: 'Bookings are paused for now.',
   },
 ];
+
+// Display order on the page. Notes: add `note: '…'` to any venue above.
+const ORDER = ['pm', 'cc', 'rs', 'ol', 'pg', 'sp', 'sz', 'dv', 'pp', 'by', 'rd', 'dz', 'tp', 'ss', 'ds', 'edm', 'ct', 'so'];
+VENUES.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
 export const parsers = { parsePickleMill, parseRiverside, parseOlympus, parseDashGrid, parseSociaPlay, parseBackyard };
