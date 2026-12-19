@@ -1,1 +1,2 @@
 # Paste the Umami Share URL on the next line (Umami > Websites > Edit > Share URL).
+https://cloud.umami.is/share/n4N3GC8IGh8ACG6k
