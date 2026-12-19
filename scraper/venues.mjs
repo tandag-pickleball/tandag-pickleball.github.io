@@ -1,0 +1,209 @@
+// One entry per venue: who it is, how to open its booking grid, how to pick a
+// date, and how to read the grid. Each `parse` takes tokens from lib.tokens()
+// and returns { courts, listed: [hours], open: { court: [hours] } }.
+// Hours: 9 = 9 AM, 13 = 1 PM, 24 = 12 AM, 25 = 1 AM.
+import { hour, rowMajor, settle, clickDate } from './lib.mjs';
+
+const TIME_HEADER = /^(\d{1,2}):00 (AM|PM)$/i;
+const SLOT_DASH = /^(\d{1,2})\s?(AM|PM)\s?-\s?\d{1,2}\s?(AM|PM)$/i; // 9AM-10AM, 9am-10am
+
+// Pickle Mill: header row of times, then each court's label followed by one
+// "Open" / "Reserved" button per hour.
+function parsePickleMill(T) {
+  const hrs = [];
+  for (const t of T) {
+    const m = t.role !== 'button' && t.value.match(TIME_HEADER);
+    if (m) hrs.push(hour(m[1], m[2]));
+  }
+  const listed = [...new Set(hrs)];
+  const courts = [];
+  const open = {};
+  for (let k = 0; k < T.length; k++) {
+    const v = T[k].value;
+    if (T[k].role === 'button' || !/^(Court \d+|Championship Court)$/.test(v) || open[v]) continue;
+    courts.push(v);
+    open[v] = [];
+    let n = 0;
+    for (let j = k + 1; j < T.length && n < listed.length; j++) {
+      const b = T[j];
+      if (b.role !== 'button' || !/^(Open|Reserved|Selected|Booked|Pending|Closed|Blocked)\b/i.test(b.value)) continue;
+      if (/^(Open|Selected)\b/i.test(b.value) && !b.disabled) open[v].push(listed[n]);
+      n++;
+    }
+  }
+  return { courts, listed, open };
+}
+
+// Riverside: every slot button says it all, e.g. "Court 1, 4 PM to 5 PM, booked ...".
+// Only the court, hour and open/booked word are kept (booker names are ignored).
+function parseRiverside(T) {
+  const courts = [];
+  const open = {};
+  const listed = new Set();
+  for (const t of T) {
+    if (t.role !== 'button') continue;
+    const m = t.value.match(/^(Court \d+), (\d{1,2})(?::\d\d)? (AM|PM) to [^,]+, (\w+)/i);
+    if (!m) continue;
+    const c = m[1];
+    if (!open[c]) { courts.push(c); open[c] = []; }
+    const h = hour(m[2], m[3]);
+    listed.add(h);
+    if (m[4].toLowerCase() === 'open') open[c].push(h);
+  }
+  return { courts, listed: [...listed].sort((a, b) => a - b), open };
+}
+
+// Olympus (BookKing): table with court column headers, a time row header per
+// hour, and one cell per court reading "Available ₱300" or something else.
+function parseOlympus(T) {
+  const courts = T.filter((t) => t.role === 'columnheader' && /^Court/i.test(t.value)).map((t) => t.value);
+  const open = Object.fromEntries(courts.map((c) => [c, []]));
+  const listed = [];
+  let h = null;
+  let i = 0;
+  for (const t of T) {
+    if (t.role === 'rowheader') {
+      const m = t.value.match(/^(\d{1,2}):\d\d\s*(AM|PM)/i);
+      h = m ? hour(m[1], m[2]) : null;
+      i = 0;
+      if (h != null) listed.push(h);
+    } else if (t.role === 'cell' && h != null && i < courts.length) {
+      if (/^Available/i.test(t.value)) open[courts[i]].push(h);
+      i++;
+    }
+  }
+  return { courts, listed, open };
+}
+
+// DinkVille and the shared template (Smash Point, Smash Zone, Paddle Place):
+// court labels, then slot buttons "9AM-10AM" row by row; disabled = taken.
+function parseDashGrid(courtRe) {
+  return (T) => {
+    let courts = [];
+    for (const t of T) {
+      if (t.role !== 'button' && courtRe.test(t.value) && !courts.includes(t.value)) courts.push(t.value);
+    }
+    if (!courts.length) courts = ['Court 1'];
+    const slots = [];
+    for (const t of T) {
+      if (t.role !== 'button') continue;
+      const m = t.value.match(SLOT_DASH);
+      if (m) slots.push({ h: hour(m[1], m[2]), open: !t.disabled });
+    }
+    return rowMajor(courts, slots);
+  };
+}
+
+// Dink Zone (SociaPlay): "Main Court, 9–10AM, available", "Main Court, 11AM–12PM, booked".
+function parseSociaPlay(T) {
+  const courts = [];
+  const open = {};
+  const listed = new Set();
+  for (const t of T) {
+    if (t.role !== 'button') continue;
+    const m = t.value.match(/^(.+?), (\d{1,2})(AM|PM)?\s?[–-]\s?(\d{1,2})(AM|PM), (.+)$/i);
+    if (!m) continue;
+    const c = m[1];
+    const ap = m[3] || (Number(m[4]) === 12 && Number(m[2]) === 11 ? 'AM' : m[5]);
+    const h = hour(m[2], ap);
+    if (!open[c]) { courts.push(c); open[c] = []; }
+    listed.add(h);
+    if (/^available/i.test(m[6])) open[c].push(h);
+  }
+  return { courts, listed: [...listed].sort((a, b) => a - b), open };
+}
+
+// Backyard (Base44): time label "3 PM – 4 PM", then one button per court
+// reading "Vacant ..." when free.
+function parseBackyard(T) {
+  const courts = [];
+  for (const t of T) {
+    if (t.role !== 'button' && /^Court \d+$/.test(t.value) && !courts.includes(t.value)) courts.push(t.value);
+  }
+  const slots = [];
+  let h = null;
+  for (const t of T) {
+    const m = t.role !== 'button' && t.value.match(/^(\d{1,2})\s?(AM|PM)\s?[–-]/i);
+    if (m) { h = hour(m[1], m[2]); continue; }
+    if (t.role === 'button' && h != null && /^(Vacant|Selected|Pending|Booked|N\/A)\b/i.test(t.value)) {
+      slots.push({ h, open: /^(Vacant|Selected)\b/i.test(t.value) });
+    }
+  }
+  return rowMajor(courts.length ? courts : ['Court 1'], slots);
+}
+
+const waitSlots = (re) => async (page) => {
+  await page.getByRole('button', { name: re }).first().waitFor({ timeout: 20000 });
+  await settle(page);
+};
+
+export const VENUES = [
+  {
+    id: 'pm', name: 'Pickle Mill', loc: 'Tandag City',
+    url: 'https://www.picklemill.net/book', price: '₱350/hr weekends · Championship Court ₱450',
+    ready: waitSlots(/^(Open|Reserved)$/), pick: (p, d) => clickDate(p, d, ['button']), parse: parsePickleMill,
+  },
+  {
+    id: 'rs', name: 'Riverside Pickleball', loc: 'Balilahan Rd, Brgy. Mabua, Tandag · covered',
+    url: 'https://www.riversidepickleball.ph/#book', price: '₱300–350/hr',
+    ready: waitSlots(/^Court \d+, /), pick: (p, d) => clickDate(p, d, ['tab', 'button']), parse: parseRiverside,
+  },
+  {
+    id: 'ol', name: 'Olympus Pickle Atrium', loc: 'Telaje, Tandag · 2 outdoor, 3 indoor',
+    url: 'https://ea.bookking.io/home/olympus-pickle-atrium', price: 'Outdoor from ₱200, indoor from ₱350',
+    todayOnly: true, // its date picker isn't handled yet: only today's table is read
+    ready: async (page) => {
+      await page.getByRole('button', { name: 'Schedules' }).click({ timeout: 20000 });
+      await page.getByRole('cell').first().waitFor({ timeout: 20000 });
+      await settle(page);
+    },
+    pick: async () => {}, parse: parseOlympus,
+  },
+  {
+    id: 'dv', name: 'DinkVille', loc: 'Tandag City',
+    url: 'https://dinkville.net/#courts', price: '',
+    ready: waitSlots(SLOT_DASH), pick: (p, d) => clickDate(p, d, ['button']), parse: parseDashGrid(/^Court \d+$/),
+  },
+  {
+    id: 'sp', name: 'Smash Point', loc: 'National Hwy, Rosario, Tandag',
+    url: 'https://smashpointpicklecenter.vercel.app', price: '',
+    ready: waitSlots(SLOT_DASH), pick: (p, d) => clickDate(p, d, ['button']), parse: parseDashGrid(/^Court \d+( \(.+\))?$/i),
+  },
+  {
+    id: 'sz', name: 'Smash Zone by Jerjen', loc: 'Purok Villa Julia, Rosario, Tandag',
+    url: 'https://smashzone-jerjen.vercel.app', price: '',
+    ready: waitSlots(SLOT_DASH), pick: (p, d) => clickDate(p, d, ['button']), parse: parseDashGrid(/^Court \d+( \(.+\))?$/i),
+  },
+  {
+    id: 'pp', name: 'Paddle Place', loc: 'Soong, Tago · outdoor sand court',
+    url: 'https://paddleplace.vercel.app/', price: 'Paddle rental ₱30/hr',
+    ready: waitSlots(SLOT_DASH), pick: (p, d) => clickDate(p, d, ['button']), parse: parseDashGrid(/^Court \d+( \(.+\))?$/i),
+  },
+  {
+    id: 'dz', name: 'Dink Zone', loc: 'Dayo-an · outdoor',
+    url: 'https://dinkzone.sociaplay.app/', price: '₱200/hr day · ₱250 from 5 PM',
+    ready: async (page) => {
+      await page.getByRole('button', { name: /^Book a court/i }).first().click({ timeout: 20000 });
+      await page.getByRole('button', { name: /, \d{1,2}(AM|PM)?\s?[–-]/i }).first().waitFor({ timeout: 20000 });
+      await settle(page);
+    },
+    pick: (p, d) => clickDate(p, d, ['button']), parse: parseSociaPlay,
+  },
+  {
+    id: 'by', name: 'Backyard Pickleball', loc: 'San Agustin Sur, Tandag · outdoor',
+    url: 'https://backyardpickleballtandag.base44.app/', price: '₱300/hr',
+    ready: async (page) => {
+      await page.getByRole('button', { name: /Book a Court$/ }).first().click({ timeout: 20000 });
+      await page.getByRole('button', { name: /^(Vacant|Booked|Pending)/i }).first().waitFor({ timeout: 20000 });
+      await settle(page);
+    },
+    pick: (p, d) => clickDate(p, d, ['button']), parse: parseBackyard,
+  },
+  {
+    id: 'rd', name: 'River Dinks', loc: 'Brgy. Quezon, Tandag',
+    url: 'https://sursurpicklehub.ph/courts/river-dinks-iuyw', price: '₱250/hr',
+    statusOnly: true, // only checks whether bookings are paused
+  },
+];
+
+export const parsers = { parsePickleMill, parseRiverside, parseOlympus, parseDashGrid, parseSociaPlay, parseBackyard };

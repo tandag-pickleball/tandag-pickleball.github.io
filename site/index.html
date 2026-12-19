@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tandag court finder</title>
+<meta name="description" content="See which pickleball courts are free in Tandag City and nearby, for any time in the next 7 days, then book on the venue's own site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1626);--ink:light-dark(#111a2b,#eef2f8);--mute:light-dark(#5a6578,#9aa6ba);--court:light-dark(#1f5fbf,#1c4f9e);--court2:light-dark(#e8f0fc,#16233b);--ball:#f2c230;--line:light-dark(#dfe5ee,#26344d);--card:light-dark(#ffffff,#13203a);--no:light-dark(#f3f5f8,#18243a);--okc:light-dark(#1f5fbf,#8db5f5)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--court);color:#fff;padding:28px 0 26px}
+header h1{font-size:clamp(34px,6vw,52px)}
+header p{margin:8px 0 0;color:#dbe6fa;max-width:62ch}
+.snap{display:inline-block;margin-top:14px;background:rgba(255,255,255,.14);border-radius:8px;padding:6px 12px;font-size:14px}
+.snap b{color:var(--ball)}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Find an open court in Tandag</h1>
+    <p>Pick a day and time to see every venue with a free court, then book on the venue's own site.</p>
+    <div class="snap" id="updated">Loading the latest court availability…</div>
+  </div>
+</header>
+
+<style>
+.picker{background:var(--court2);border-bottom:1px solid var(--line);padding:14px 0;position:sticky;top:0;z-index:5}
+.row{display:flex;gap:10px;align-items:center}
+.row+.row{margin-top:8px}
+.lbl{font-size:13px;color:var(--mute);font-weight:600;width:72px;flex:none}
+.chips{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 2px;flex:1}
+.chips button{flex:none;min-height:44px;min-width:60px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:4px 10px;font-weight:600;font-size:15px;scroll-snap-align:start;line-height:1.2}
+.chips button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.chips button[aria-pressed=true]{background:var(--court);color:#fff;border-color:var(--court)}
+.chips button[aria-pressed=true] small{color:#dbe6fa}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 16px;border:0;background:var(--card);color:var(--ink);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<section class="picker" aria-label="Choose a day and time">
+  <div class="wrap">
+    <div class="row"><span class="lbl">Day</span><div class="chips" id="days"></div></div>
+    <div class="row"><span class="lbl">Start time</span><div class="chips" id="hours"></div></div>
+    <div class="row"><span class="lbl">Play for</span>
+      <div class="seg" role="group" aria-label="Duration"><button id="d1" aria-pressed="true">1 hour</button><button id="d2" aria-pressed="false">2 hours</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.results{padding:26px 0 10px}
+.sum{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.sum h2{font-size:clamp(30px,5vw,44px)}
+.sum span{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.v{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.v.open{border-color:var(--court);box-shadow:0 0 0 1px var(--court) inset}
+.v h3{margin:0;font-size:18px}
+.v .loc,.v .ct{font-size:14px;color:var(--mute)}
+.v .st{font-weight:600}
+.v.open .st{color:var(--okc)}
+.v .warn{font-size:13px;color:light-dark(#8a5a00,#f2c230)}
+.meter{display:flex;gap:4px}
+.meter i{height:8px;flex:1;border-radius:4px;background:var(--no)}
+.meter i.on{background:var(--ball)}
+.v a{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--court);color:#fff;font-weight:600;text-decoration:none}
+.v.dim{opacity:.75}
+.v.dim a{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.sub{font-family:"Barlow Condensed",sans-serif;font-size:24px;margin:26px 0 10px}
+.empty{color:var(--mute)}
+</style>
+<section class="results">
+  <div class="wrap">
+    <div class="sum"><h2 id="headline">Loading…</h2><span id="subline"></span></div>
+    <div class="grid" id="openList"></div>
+    <h3 class="sub" id="otherHead">Not available at this time</h3>
+    <div class="grid" id="otherList"></div>
+  </div>
+</section>
+
+<style>
+.day{padding:30px 0 20px}
+.day h2{font-size:32px}
+.day p{color:var(--mute);margin:6px 0 14px}
+table.hm{border-collapse:separate;border-spacing:3px;font-size:13px;min-width:820px;width:100%}
+.hm th{font-weight:600;color:var(--mute);text-align:center;padding:2px}
+.hm th.vn{text-align:start;color:var(--ink);white-space:nowrap;padding-inline-end:10px}
+.hm td{text-align:center;border-radius:6px;height:34px;font-weight:600;cursor:pointer;color:#111a2b}
+.hm td.x{color:var(--mute);cursor:default;font-weight:400}
+.hm td.z{background:var(--no);color:var(--mute)}
+.hm td.sel{outline:2px solid var(--ink)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:5px}
+</style>
+<section class="day">
+  <div class="wrap">
+    <h2 id="dayTitle">The whole day at a glance</h2>
+    <p>Open courts per venue, per hour. Tap a cell to jump to that time.</p>
+    <div class="scroll"><table class="hm" id="hm"></table></div>
+    <div class="key"><span><i style="background:var(--ball)"></i>All courts open</span><span><i style="background:#f2c23070"></i>Some open</span><span><i style="background:var(--no)"></i>Fully booked</span><span>– Closed, not listed or not checked</span></div>
+  </div>
+</section>
+
+<style>
+footer{background:var(--court2);border-top:1px solid var(--line);padding:22px 0 34px;margin-top:20px;font-size:14px;color:var(--mute)}
+footer p{margin:0 0 6px;max-width:80ch}
+</style>
+<footer>
+  <div class="wrap">
+    <p>Availability is read from each venue's public booking page about every 15 minutes, so a slot can be taken before the next check. Always confirm on the venue's page before paying.</p>
+    <p>Bookings and payments happen only on each venue's own site. This page is not run by the venues.</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lab=h=>{const x=h%24,n=x%12||12;return n+' '+(x<12?'AM':'PM')};
+const R=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i);
+const manilaISO=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila'}).format(new Date());
+const manilaHour=()=>{const h=+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',hour:'numeric',hourCycle:'h23'}).format(new Date());return h<5?h+24:h};
+const dayLabel=(iso,i)=>{const d=new Date(iso+'T12:00:00+08:00');const w=d.toLocaleDateString('en-US',{weekday:'short',timeZone:'Asia/Manila'});const n=d.toLocaleDateString('en-US',{day:'numeric',month:'short',timeZone:'Asia/Manila'});return {top:i===0?'Today':w,sub:n}};
+const ago=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
+
+let D=null,st={day:null,h:19,d:1};
+try{const s=JSON.parse(localStorage.getItem('cf2')||'{}');if(s.h)st.h=s.h;if(s.d===2)st.d=2}catch(e){}
+
+const dayOf=(v,iso)=>v.days?.[iso];
+const known=(v,iso)=>{const x=dayOf(v,iso);return x&&!x.error};
+const courtsOf=(v,iso)=>Object.keys(dayOf(v,iso)?.open||{});
+const freeCourts=(v,iso,h,d)=>{const x=dayOf(v,iso);return courtsOf(v,iso).filter(c=>R(h,h+d-1).every(k=>x.open[c].includes(k)))};
+const listedAll=(v,iso,h,d)=>R(h,h+d-1).every(k=>dayOf(v,iso).listed.includes(k));
+
+function hoursFor(iso){
+  const set=new Set();
+  for(const v of D.venues)if(known(v,iso))dayOf(v,iso).listed.forEach(h=>set.add(h));
+  let hs=[...set].sort((a,b)=>a-b);
+  if(iso===manilaISO()){const now=manilaHour();hs=hs.filter(h=>h>=now)}
+  return hs;
+}
+
+function card(v,list,cls,status,note){
+  const tot=courtsOf(v,st.day).length;
+  const meter=cls==='open'&&tot?`<div class="meter">${courtsOf(v,st.day).map(c=>`<i class="${list.includes(c)?'on':''}"></i>`).join('')}</div>`:'';
+  const ct=list.length?`<div class="ct">${list.map(esc).join(' · ')}</div>`:'';
+  return `<article class="v ${cls}"><h3>${esc(v.name)}</h3><div class="loc">${esc(v.loc)}</div><div class="st">${esc(status)}</div>${meter}${ct}${v.price?`<div class="ct">${esc(v.price)}</div>`:''}${note?`<div class="warn">${esc(note)}</div>`:''}<a href="${esc(v.url)}" target="_blank" rel="noopener">${cls==='open'?'Book at '+esc(v.name):'Open venue page'}</a></article>`;
+}
+
+function render(){
+  if(!D)return;
+  const today=manilaISO();
+  const isos=D.days.filter(x=>x>=today);
+  if(!isos.includes(st.day))st.day=isos[0];
+  $('days').innerHTML=isos.map((iso,i)=>{const l=dayLabel(iso,i);return `<button data-day="${iso}" aria-pressed="${iso===st.day}">${l.top}<small>${l.sub}</small></button>`}).join('');
+  const hs=hoursFor(st.day);
+  if(!hs.includes(st.h))st.h=hs.find(h=>h>=19)??hs[hs.length-1]??19;
+  $('hours').innerHTML=hs.map(h=>{const n=D.venues.reduce((a,v)=>a+(known(v,st.day)?freeCourts(v,st.day,h,1).length:0),0);return `<button data-h="${h}" aria-pressed="${h===st.h}">${lab(h)}<small>${n} open</small></button>`}).join('');
+  $('d1').setAttribute('aria-pressed',st.d===1);$('d2').setAttribute('aria-pressed',st.d===2);
+
+  const {day,h,d}=st,open=[],other=[];
+  for(const v of D.venues){
+    const stale=v.stale?`Showing data from ${new Date(v.checkedAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'})}; the latest check failed.`:'';
+    if(v.status==='paused'){other.push(card(v,[],'dim','Bookings paused'));continue}
+    if(!known(v,day)){other.push(card(v,[],'dim',v.todayOnly&&day!==today?'Only today is checked for this venue':'Couldn’t check this venue',stale));continue}
+    if(!listedAll(v,day,h,d)){other.push(card(v,[],'dim','Closed or not listed at this time',stale));continue}
+    const l=freeCourts(v,day,h,d);const t=courtsOf(v,day).length;
+    if(l.length)open.push([l.length,card(v,l,'open',`${l.length} of ${t} court${t>1?'s':''} open`,stale)]);
+    else other.push(card(v,[],'dim','Fully booked',stale));
+  }
+  open.sort((a,b)=>b[0]-a[0]);
+  const courts=open.reduce((a,x)=>a+x[0],0);
+  const dl=dayLabel(day,isos.indexOf(day));
+  $('headline').textContent=hs.length?(open.length?`${open.length} venue${open.length>1?'s':''} free at ${lab(h)}`:`Nothing free at ${lab(h)}`):'No more slots today';
+  $('subline').textContent=hs.length?`${dl.top}, ${dl.sub} · ${lab(h)}–${lab(h+d)} · ${courts} open court${courts===1?'':'s'}`:'Pick another day above.';
+  $('openList').innerHTML=open.map(x=>x[1]).join('');
+  $('otherList').innerHTML=other.join('');
+  $('otherHead').style.display=other.length?'':'none';
+  $('dayTitle').textContent=`${dl.top}, ${dl.sub} at a glance`;
+
+  $('hm').innerHTML=`<thead><tr><th></th>${hs.map(x=>`<th>${lab(x).replace(' ','<br>')}</th>`).join('')}</tr></thead><tbody>${D.venues.map(v=>`<tr><th class="vn">${esc(v.name)}</th>${hs.map(x=>{
+    if(!known(v,day)||!dayOf(v,day).listed.includes(x))return `<td class="x">–</td>`;
+    const n=freeCourts(v,day,x,1).length,t=courtsOf(v,day).length;
+    if(!n)return `<td class="z${x===h?' sel':''}" data-h="${x}">0</td>`;
+    return `<td class="${x===h?'sel':''}" data-h="${x}" style="background:${n===t?'var(--ball)':'#f2c23070'}" title="${n} of ${t} open">${n}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+
+  const fresh=D.venues.filter(v=>v.status==='ok'&&!v.stale).length;
+  $('updated').innerHTML=`Updated <b>${ago(D.generatedAt)}</b> · ${fresh} of ${D.venues.filter(v=>v.status!=='paused').length} venues checked`;
+  try{localStorage.setItem('cf2',JSON.stringify({h:st.h,d:st.d}))}catch(e){}
+}
+
+async function load(){
+  try{
+    const r=await fetch('availability.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
+    D=await r.json();render();
+    const b=document.querySelector('#hours button[aria-pressed=true]');if(b)b.scrollIntoView({block:'nearest',inline:'center'});
+  }catch(e){
+    if(!D){$('updated').textContent='Couldn’t load court availability. Try again in a minute.';$('headline').textContent='No data yet'}
+  }
+}
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.day=b.dataset.day;render()}});
+$('hours').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.h=+b.dataset.h;render()}});
+$('hm').addEventListener('click',e=>{const td=e.target.closest('td[data-h]');if(td){st.h=+td.dataset.h;render();scrollTo({top:0,behavior:'smooth'})}});
+$('d1').addEventListener('click',()=>{st.d=1;render()});
+$('d2').addEventListener('click',()=>{st.d=2;render()});
+load();
+setInterval(load,5*60e3);
+setInterval(()=>D&&($('updated').querySelector('b').textContent=ago(D.generatedAt)),60e3);
+}
+</script>
+</body>
+</html>

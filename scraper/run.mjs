@@ -1,0 +1,105 @@
+// Visits every venue's public booking page, reads the slot grid for the next
+// 7 days and writes site/availability.json for the court finder page.
+// Usage: node scraper/run.mjs            (all venues)
+//        node scraper/run.mjs pm rs      (only these venue ids, for testing)
+import { chromium } from 'playwright';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { VENUES } from './venues.mjs';
+import { manilaDays, settle, snap, tokens } from './lib.mjs';
+
+const DAYS = 7;
+const PARALLEL = 3;
+const OUT = 'site/availability.json';
+const only = process.argv.slice(2);
+const days = manilaDays(DAYS);
+const repo = process.env.GITHUB_REPOSITORY || '';
+const UA_NOTE = `TandagCourtFinder/1.0 (+https://github.com/${repo})`;
+
+await mkdir('debug', { recursive: true });
+await mkdir('site', { recursive: true });
+
+async function previous() {
+  const [owner, name] = repo.split('/');
+  if (!owner) return null;
+  try {
+    const r = await fetch(`https://${owner.toLowerCase()}.github.io/${name}/availability.json`, { signal: AbortSignal.timeout(10000) });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+
+async function checkVenue(browser, v) {
+  const base = { id: v.id, name: v.name, loc: v.loc, url: v.url, price: v.price, todayOnly: !!v.todayOnly };
+  const ctx = await browser.newContext({
+    locale: 'en-US', timezoneId: 'Asia/Manila', viewport: { width: 1280, height: 1000 },
+    userAgent: `${baseUA} ${UA_NOTE}`,
+  });
+  const page = await ctx.newPage();
+  const started = Date.now();
+  try {
+    await page.goto(v.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await settle(page, 2500);
+
+    if (v.statusOnly) {
+      const body = await page.locator('body').innerText();
+      const paused = /bookings? (temporarily )?paused|taking a short break/i.test(body);
+      return { ...base, status: paused ? 'paused' : 'unknown', checkedAt: new Date().toISOString(), courts: [], days: {} };
+    }
+
+    await v.ready(page);
+    const out = {};
+    let courts = [];
+    for (const d of days) {
+      if (v.todayOnly && d.index > 0) continue;
+      try {
+        await v.pick(page, d);
+        const yaml = await snap(page);
+        const r = v.parse(tokens(yaml));
+        if (!r.courts.length || !r.listed.length) {
+          await writeFile(`debug/${v.id}-${d.iso}.yaml`, yaml);
+          throw new Error('no slots found in grid');
+        }
+        courts = r.courts.length > courts.length ? r.courts : courts;
+        out[d.iso] = { listed: r.listed, open: r.open };
+      } catch (e) {
+        out[d.iso] = { error: String(e.message || e).slice(0, 200) };
+        console.log(`  ${v.id} ${d.iso}: ${out[d.iso].error}`);
+      }
+    }
+    const okDays = Object.values(out).filter((x) => !x.error).length;
+    console.log(`${v.id}: ${okDays} day(s) read in ${((Date.now() - started) / 1000).toFixed(0)}s`);
+    return { ...base, status: okDays ? 'ok' : 'error', checkedAt: new Date().toISOString(), courts, days: out };
+  } catch (e) {
+    console.log(`${v.id}: FAILED ${e.message}`);
+    await page.screenshot({ path: `debug/${v.id}.png`, fullPage: true }).catch(() => {});
+    await snap(page).then((y) => writeFile(`debug/${v.id}.yaml`, y)).catch(() => {});
+    return { ...base, status: 'error', error: String(e.message || e).slice(0, 200), checkedAt: new Date().toISOString(), courts: [], days: {} };
+  } finally {
+    await ctx.close();
+  }
+}
+
+const browser = await chromium.launch();
+const uaPage = await browser.newPage();
+const baseUA = await uaPage.evaluate(() => navigator.userAgent);
+await uaPage.close();
+const list = VENUES.filter((v) => !only.length || only.includes(v.id));
+const results = [];
+for (let i = 0; i < list.length; i += PARALLEL) {
+  results.push(...(await Promise.all(list.slice(i, i + PARALLEL).map((v) => checkVenue(browser, v)))));
+}
+await browser.close();
+
+// Keep a venue's last good data (marked stale) when this run couldn't read it.
+const prev = await previous();
+const prevById = Object.fromEntries((prev?.venues || []).map((v) => [v.id, v]));
+for (const [i, v] of results.entries()) {
+  const p = prevById[v.id];
+  if (v.status === 'error' && p && p.status === 'ok') {
+    results[i] = { ...p, stale: true, lastError: v.error || 'could not read grid' };
+  }
+}
+
+const data = { generatedAt: new Date().toISOString(), days: days.map((d) => d.iso), venues: results };
+await writeFile(OUT, JSON.stringify(data));
+const ok = results.filter((v) => v.status === 'ok' && !v.stale).length;
+console.log(`\nWrote ${OUT}: ${ok}/${results.length} venues fresh.`);

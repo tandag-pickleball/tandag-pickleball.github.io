@@ -1,0 +1,12 @@
+{
+  "name": "tandag-court-finder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "scrape": "node scraper/run.mjs",
+    "test": "node scraper/test.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}
