@@ -91,14 +91,22 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .chips button:hover{background:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.14))}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chips button[aria-pressed=true] small{color:inherit;opacity:.7}
+.rail{position:relative;flex:1;display:flex;align-items:center;min-width:0}
+.rail .chips{flex:1;scroll-behavior:smooth;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%);padding:2px 10px}
+.rail.at-start .chips{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 28px),transparent 100%)}
+.rail.at-end .chips{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 100%);mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 100%)}
+.rail.at-start.at-end .chips{-webkit-mask-image:none;mask-image:none}
+.arr{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;transition:opacity .2s}
+.arr:hover{background:var(--ink);color:var(--bg)}
+.rail.at-start .arr.prev,.rail.at-end .arr.next{opacity:0;pointer-events:none}
 .seg{display:inline-flex;padding:3px;border-radius:10px;background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08))}
 .seg button{min-height:38px;padding:0 16px;border:0;border-radius:8px;background:transparent;font-size:14px;font-weight:500}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 </style>
 <section class="picker" aria-label="Choose a day and time" id="find">
   <div class="wrap">
-    <div class="prow"><span class="plab">Day</span><div class="chips" id="days"></div></div>
-    <div class="prow"><span class="plab">Time</span><div class="chips" id="hours"></div></div>
+    <div class="prow"><span class="plab">Day</span><div class="rail"><button class="arr prev" type="button" aria-label="Earlier days" data-for="days">‹</button><div class="chips" id="days"></div><button class="arr next" type="button" aria-label="Later days" data-for="days">›</button></div></div>
+    <div class="prow"><span class="plab">Time</span><div class="rail"><button class="arr prev" type="button" aria-label="Earlier times" data-for="hours">‹</button><div class="chips" id="hours"></div><button class="arr next" type="button" aria-label="Later times" data-for="hours">›</button></div></div>
     <div class="prow"><span class="plab">Play for</span><div class="seg" role="group" aria-label="Duration"><button id="d1" aria-pressed="true">1 hour</button><button id="d2" aria-pressed="false">2 hours</button></div></div>
   </div>
 </section>
@@ -366,6 +374,16 @@ $('d2').addEventListener('click',()=>track('pick-duration/2h','Picked 2 hours'))
 document.addEventListener('click',e=>{const a=e.target.closest('a.pill[href^="http"]');if(!a||!/^(Book|Visit)$/.test(a.textContent.trim()))return;
   const card=a.closest('.v,.drow');const name=card?.querySelector('h3,.nm b')?.textContent||a.href;
   track('book/'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),'Book tap: '+name)});
+/* Arrows beside the day and time rows */
+const railState=r=>{const c=r.querySelector('.chips');r.classList.toggle('at-start',c.scrollLeft<16);r.classList.toggle('at-end',c.scrollLeft+c.clientWidth>=c.scrollWidth-16)};
+document.querySelectorAll('.rail').forEach(r=>{
+  const c=r.querySelector('.chips');
+  r.querySelectorAll('.arr').forEach(b=>b.addEventListener('click',()=>{c.scrollBy({left:(b.classList.contains('next')?1:-1)*c.clientWidth*.8,behavior:'smooth'})}));
+  c.addEventListener('scroll',()=>railState(r),{passive:true});
+  new ResizeObserver(()=>railState(r)).observe(c);
+  new MutationObserver(()=>requestAnimationFrame(()=>railState(r))).observe(c,{childList:true});
+  railState(r);
+});
 load();
 setInterval(load,5*60e3);
 setInterval(()=>{const b=$('updated').querySelector('b');if(D&&b)b.textContent=ago(D.generatedAt)},60e3);
