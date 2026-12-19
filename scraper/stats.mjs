@@ -82,7 +82,12 @@ try {
   const out = {
     ready: true, generatedAt: new Date().toISOString(), windowDays: 30,
     totals: now30, previous: prev30,
-    daily: daily.views.map((p, i) => ({ d: String(p.x).slice(0, 10), views: Number(p.y), visitors: Number(daily.visitors[i]?.y || 0) })),
+    // Umami leaves out days with no visits, so fill every one of the last 30 Manila days.
+    daily: (() => {
+      const v = Object.fromEntries(daily.views.map((p) => [String(p.x).slice(0, 10), Number(p.y)]));
+      const s = Object.fromEntries(daily.visitors.map((p) => [String(p.x).slice(0, 10), Number(p.y)]));
+      return [...Array(30)].map((_, i) => { const d = new Date(now + 8 * 36e5 - (29 - i) * day).toISOString().slice(0, 10); return { d, views: v[d] || 0, visitors: s[d] || 0 }; });
+    })(),
     byHour, byDow,
     referrer, device, browser, os, screen, country, city,
     glance: { openedDirect: one('glance/opened-direct'), viewed: one('glance/viewed') },
