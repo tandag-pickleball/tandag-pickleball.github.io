@@ -8,7 +8,7 @@ import { VENUES } from './venues.mjs';
 import { manilaDays, settle, snap, tokens } from './lib.mjs';
 
 const DAYS = 7;
-const PARALLEL = 3;
+const PARALLEL = 5;
 const OUT = 'site/availability.json';
 const only = process.argv.slice(2);
 const days = manilaDays(DAYS);
@@ -91,7 +91,8 @@ async function checkVenue(browser, v) {
   }
 }
 
-const browser = await chromium.launch();
+// On GitHub's servers, use the Chrome that is already installed (saves a download every run).
+const browser = await chromium.launch(process.env.CI ? { channel: 'chrome' } : {}).catch(() => chromium.launch());
 const uaPage = await browser.newPage();
 const baseUA = await uaPage.evaluate(() => navigator.userAgent);
 await uaPage.close();
