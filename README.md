@@ -44,3 +44,7 @@ npx serve site                # then open the address it prints
 ## Credits
 
 Banner photo by Laura Tang on Unsplash (https://unsplash.com/@lauratang), lettering on the ball removed.
+
+## Usage tracking
+
+The page can send anonymous usage counts to GoatCounter (no cookies). It is off until `GC_CODE` near the end of `site/index.html` is set to your GoatCounter code. Events tracked: `glance/opened-direct`, `glance/viewed`, `pick-day/*`, `pick-time/*`, `pick-duration/*`, `book/<venue>`; page views, referrers, devices and locations come from GoatCounter itself.
