@@ -42,7 +42,7 @@ try {
 } catch {}
 
 async function get(path, token) {
-  const r = await fetch(API + path, { headers: token ? { 'x-umami-share-token': token, accept: 'application/json' } : { accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+  const r = await fetch(API + path, { headers: token ? { 'x-umami-share-token': token, 'x-umami-share-context': '1', accept: 'application/json' } : { accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(`${r.status} ${path}`);
   return r.json();
 }
